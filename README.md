@@ -37,7 +37,7 @@ or inside a container with
 docker run -v path/to/config.json:/config.json:ro james/snowmageddon:latest /config.json
 ```
 
-# Compose
+### Compose
 
 Additionally a [compose.yml](compose.yml) file is provided to bring up both the bot and PostgreSQL database together.
 
