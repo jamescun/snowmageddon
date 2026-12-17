@@ -18,11 +18,19 @@ type Request struct {
 	// Session is the Discord API session itself for further requests.
 	Session *discordgo.Session
 
+	// Name is the name of the command or custom_id set for a reply.
+	Name string
+
 	// User is the Discord user who made the request.
 	User *discordgo.User
 
-	// Command  is the configuration of the slash command requested.
+	// Command  is the configuration of the slash command requested, will be
+	// nil for the reply.
 	Command *discordgo.ApplicationCommandInteractionData
+
+	// Message is set if the slash command requested a reply from the user,
+	// otherwise nil.
+	Message *discordgo.MessageComponentInteractionData
 
 	// Interaction is the complete interaction received.
 	Interaction *discordgo.Interaction
@@ -112,18 +120,26 @@ func (s *Server) Register(cmd *discordgo.ApplicationCommand, hn HandlerFunc) {
 }
 
 func (s *Server) dispatch(sess *discordgo.Session, intr *discordgo.InteractionCreate) {
-	if intr.Type != discordgo.InteractionApplicationCommand {
-		s.log.Warn("received non-slash command", slog.String("type", intr.Type.String()))
-		return
-	}
-
 	s.mu.RLock()
 	defer s.mu.RUnlock()
 
 	req := &Request{
 		Session:     sess,
-		Command:     new(intr.ApplicationCommandData()),
 		Interaction: intr.Interaction,
+	}
+
+	switch intr.Type {
+	case discordgo.InteractionApplicationCommand:
+		req.Command = new(intr.ApplicationCommandData())
+		req.Name = req.Command.Name
+
+	case discordgo.InteractionMessageComponent:
+		req.Message = new(intr.MessageComponentData())
+		req.Name = req.Message.CustomID
+
+	default:
+		s.log.Warn("received non-slash command or message", slog.String("type", intr.Type.String()))
+		return
 	}
 
 	if req.Interaction.Member != nil {
@@ -132,7 +148,7 @@ func (s *Server) dispatch(sess *discordgo.Session, intr *discordgo.InteractionCr
 		req.User = req.Interaction.User
 	}
 
-	hn, ok := s.hn[req.Command.Name]
+	hn, ok := s.hn[req.Name]
 	if !ok {
 		s.log.Error("unknown command received", slog.String("name", req.Command.Name))
 		return

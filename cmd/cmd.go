@@ -33,6 +33,11 @@ type Commands struct {
 // Register the slash commands with the Discord API.
 func (c *Commands) Register(srv *slash.Server) {
 	srv.Register(&discordgo.ApplicationCommand{
+		Name:        "buy",
+		Description: "khajit has upgrades if you have coin",
+	}, c.Buy)
+
+	srv.Register(&discordgo.ApplicationCommand{
 		Name:        "collect",
 		Description: "collect snowballs to throw at your friends",
 	}, c.Collect)
