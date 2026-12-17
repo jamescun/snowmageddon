@@ -1,0 +1,5 @@
+**<@{{ .Source.UserID }}> threw a snowball...** <a:snowball_fight:1583216317794750575>
+
+and <@{{ .Target.UserID }}> got it right in the face! <a:snowman_laughing:1583215517370552340>
+
+-# +{{ .Coins }} :coin:

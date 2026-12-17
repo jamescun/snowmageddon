@@ -3,6 +3,8 @@ package cmd
 
 import (
 	"context"
+	"embed"
+	"text/template"
 	"time"
 
 	"go.jamescun.com/snowmageddon/db"
@@ -10,6 +12,12 @@ import (
 	"go.jamescun.com/snowmageddon/pkg/slash"
 
 	"github.com/bwmarrin/discordgo"
+)
+
+var (
+	//go:embed cards
+	raw   embed.FS
+	cards = template.Must(template.New("").ParseFS(raw, "cards/*"))
 )
 
 // Commands contains the configuration given to each slash command registered

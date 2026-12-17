@@ -33,9 +33,9 @@ func ReplyEphemeral(format string, args ...any) *discordgo.InteractionResponse {
 
 // ReplyCard is a helper used to render the contents of a text template as a
 // card component with accent color reply to a command.
-func ReplyCard(tpl *template.Template, data any, accent int) (*discordgo.InteractionResponse, error) {
+func ReplyCard(tpl *template.Template, name string, data any, accent int) (*discordgo.InteractionResponse, error) {
 	var body strings.Builder
-	err := tpl.Execute(&body, data)
+	err := tpl.ExecuteTemplate(&body, name, data)
 	if err != nil {
 		return nil, fmt.Errorf("could not execute card template: %w", err)
 	}

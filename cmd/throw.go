@@ -3,26 +3,12 @@ package cmd
 import (
 	"context"
 	"fmt"
-	"text/template"
 
 	"go.jamescun.com/snowmageddon/db/models"
 	"go.jamescun.com/snowmageddon/pkg/slash"
 
 	"github.com/bwmarrin/discordgo"
 )
-
-// hit contains the card complement template for a successful hit.
-var hit = template.Must(template.New("").Parse(`**<@{{ .Source.UserID }}> threw a snowball...** :snowman:
-
-and <@{{ .Target.UserID }}> got it right in the face! :joy: :joy: :joy:
-
--# +{{ .Coins }}  :coin:`))
-
-// miss contains the card complement template for a missed throw.
-var miss = template.Must(template.New("").Parse(`**<@{{ .Source.UserID }}> threw a snowball...** :snowman:
-
-and better luck next time, <@{{ .Target.UserID }}> skillfully dodged it! :innocent:
-`))
 
 // Throw is the slash command requested by a user to throw one of their
 // snowballs at another user, if they have some to throw.
@@ -70,7 +56,7 @@ func (c *Commands) Throw(ctx context.Context, req *slash.Request) (*discordgo.In
 	}
 
 	if award == 0 {
-		return slash.ReplyCard(miss, struct {
+		return slash.ReplyCard(cards, "miss", struct {
 			Source, Target *models.User
 		}{user, targetUser}, 0xED5555)
 	}
@@ -82,7 +68,7 @@ func (c *Commands) Throw(ctx context.Context, req *slash.Request) (*discordgo.In
 		return nil, err
 	}
 
-	return slash.ReplyCard(hit, struct {
+	return slash.ReplyCard(cards, "hit", struct {
 		Source, Target *models.User
 		Coins          int
 	}{user, targetUser, award}, 0x34E718)
