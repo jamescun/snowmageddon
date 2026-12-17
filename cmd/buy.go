@@ -52,7 +52,7 @@ func (c *Commands) Buy(ctx context.Context, req *slash.Request) (*discordgo.Inte
 		Type: discordgo.InteractionResponseChannelMessageWithSource,
 		Data: &discordgo.InteractionResponseData{
 			CustomID: "buy",
-			Content:  fmt.Sprintf("What would you like to buy? You have %d coins.", user.Coins),
+			Content:  fmt.Sprintf("What would you like to buy?\n\nBalance: %d :coin:\n", user.Coins),
 			Flags:    discordgo.MessageFlagsEphemeral,
 			Components: []discordgo.MessageComponent{
 				discordgo.ActionsRow{
@@ -65,12 +65,14 @@ func (c *Commands) Buy(ctx context.Context, req *slash.Request) (*discordgo.Inte
 								{
 									Label:       "More Capacity",
 									Value:       "capacity",
-									Description: "10 coins",
+									Description: "Carry more snowballs, 10 coins",
+									Emoji:       &discordgo.ComponentEmoji{Name: "🛍️"},
 								},
 								{
-									Label:       "More Hits",
+									Label:       "Better Hit Factor",
 									Value:       "factor",
-									Description: "20 coins",
+									Description: "Hit more targets, 20 coins",
+									Emoji:       &discordgo.ComponentEmoji{Name: "📈"},
 								},
 							},
 						},
