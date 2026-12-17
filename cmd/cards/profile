@@ -1,0 +1,5 @@
+**Profile for <@{{ .User.UserID }}>:**
+Snowballs: **{{ .User.Balls }}/{{ .User.Capacity }}**
+Hit Factor: **{{ .User.Factor }}/5**
+Hit/Hits: **{{ .User.Hit }}/{{ .User.Hits }}**
+Coins: **{{ .User.Coins }}**

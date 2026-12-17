@@ -51,6 +51,18 @@ func (c *Commands) Register(srv *slash.Server) {
 	}, c.Throw)
 
 	srv.Register(&discordgo.ApplicationCommand{
+		Name:        "profile",
+		Description: "get your or somebody elses snowball shenanigans",
+		Options: []*discordgo.ApplicationCommandOption{
+			{
+				Type:        discordgo.ApplicationCommandOptionUser,
+				Name:        "target",
+				Description: "profile to get if not your own",
+			},
+		},
+	}, c.Profile)
+
+	srv.Register(&discordgo.ApplicationCommand{
 		Name:        "leaderboard",
 		Description: "see the most hit and most successful throwers",
 	}, c.Leaderboard)
