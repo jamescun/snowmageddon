@@ -5,7 +5,7 @@ import (
 	"context"
 	"errors"
 
-	"go.jamescun.com/balls/db/models"
+	"go.jamescun.com/snowmageddon/db/models"
 )
 
 // ErrUserNotFound is returned when attempting to get a user by Discord

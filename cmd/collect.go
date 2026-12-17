@@ -3,7 +3,7 @@ package cmd
 import (
 	"context"
 
-	"go.jamescun.com/balls/pkg/slash"
+	"go.jamescun.com/snowmageddon/pkg/slash"
 
 	"github.com/bwmarrin/discordgo"
 )

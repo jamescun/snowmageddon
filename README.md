@@ -12,4 +12,6 @@ Snowmaggeddon is a Discord bot built by The Wandering Teacap as a fun winter gam
 
 See the example configuration file in [config.example.json].
 
-Run with `balls <path to config.json>`.
+Build the binary with `just build`.
+
+Run with `dist/snowmageddon <path to config.json>`.

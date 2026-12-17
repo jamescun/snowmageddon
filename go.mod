@@ -1,4 +1,4 @@
-module go.jamescun.com/balls
+module go.jamescun.com/snowmageddon
 
 go 1.27
 

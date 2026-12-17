@@ -5,9 +5,9 @@ import (
 	"context"
 	"time"
 
-	"go.jamescun.com/balls/db"
-	"go.jamescun.com/balls/db/models"
-	"go.jamescun.com/balls/pkg/slash"
+	"go.jamescun.com/snowmageddon/db"
+	"go.jamescun.com/snowmageddon/db/models"
+	"go.jamescun.com/snowmageddon/pkg/slash"
 
 	"github.com/bwmarrin/discordgo"
 )

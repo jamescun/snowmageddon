@@ -11,11 +11,11 @@ import (
 	"os/signal"
 	"time"
 
-	"go.jamescun.com/balls/cmd"
-	"go.jamescun.com/balls/db"
-	"go.jamescun.com/balls/pkg/slash"
+	"go.jamescun.com/snowmageddon/cmd"
+	"go.jamescun.com/snowmageddon/db"
+	"go.jamescun.com/snowmageddon/pkg/slash"
 
-	configv1 "go.jamescun.com/balls/api/v1/config"
+	configv1 "go.jamescun.com/snowmageddon/api/v1/config"
 )
 
 // commit will be injected at build using linker flags.
@@ -23,10 +23,10 @@ var commit = "dev"
 
 func run(ctx context.Context, log *slog.Logger) error {
 	if len(os.Args) != 2 {
-		return fmt.Errorf("usage: balls <path to config file>")
+		return fmt.Errorf("usage: snowmageddon <path to config file>")
 	}
 
-	log.Info("starting balls", slog.String("build", commit))
+	log.Info("starting snowmageddon", slog.String("build", commit))
 
 	cfg, err := configv1.Read(os.Args[1])
 	if err != nil {

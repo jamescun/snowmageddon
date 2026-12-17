@@ -5,7 +5,7 @@ import (
 	"errors"
 	"fmt"
 
-	"go.jamescun.com/balls/db/models"
+	"go.jamescun.com/snowmageddon/db/models"
 
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
