@@ -36,7 +36,7 @@ func (c *Commands) Register(srv *slash.Server) {
 			{
 				Type:        discordgo.ApplicationCommandOptionUser,
 				Name:        "target",
-				Description: "who throw throw the snowball at",
+				Description: "who to throw the snowball at",
 				Required:    true,
 			},
 		},
@@ -44,7 +44,7 @@ func (c *Commands) Register(srv *slash.Server) {
 
 	srv.Register(&discordgo.ApplicationCommand{
 		Name:        "leaderboard",
-		Description: "see the most hit and must successful throwers",
+		Description: "see the most hit and most successful throwers",
 	}, c.Leaderboard)
 }
 
