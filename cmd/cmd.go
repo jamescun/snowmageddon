@@ -1,0 +1,68 @@
+// Package cmd contains the individual slash command handlers for the bot.
+package cmd
+
+import (
+	"context"
+	"time"
+
+	"go.jamescun.com/balls/db"
+	"go.jamescun.com/balls/db/models"
+	"go.jamescun.com/balls/pkg/slash"
+
+	"github.com/bwmarrin/discordgo"
+)
+
+// Commands contains the configuration given to each slash command registered
+// with the Discord API.
+type Commands struct {
+	DB db.DB
+
+	// Cooldown configures the duration between user attempts to collect more
+	// snowballs.
+	Cooldown time.Duration
+}
+
+// Register the slash commands with the Discord API.
+func (c *Commands) Register(srv *slash.Server) {
+	srv.Register(&discordgo.ApplicationCommand{
+		Name:        "collect",
+		Description: "collect snowballs to throw at your friends",
+	}, c.Collect)
+
+	srv.Register(&discordgo.ApplicationCommand{
+		Name:        "throw",
+		Description: "throw one of your snowballs at a friend",
+		Options: []*discordgo.ApplicationCommandOption{
+			{
+				Type:        discordgo.ApplicationCommandOptionUser,
+				Name:        "target",
+				Description: "who throw throw the snowball at",
+				Required:    true,
+			},
+		},
+	}, c.Throw)
+
+	srv.Register(&discordgo.ApplicationCommand{
+		Name:        "leaderboard",
+		Description: "see the most hit and must successful throwers",
+	}, c.Leaderboard)
+}
+
+func (c *Commands) getUser(ctx context.Context, req *slash.Request) (*models.User, error) {
+	user := &models.User{
+		GuildID:  req.Interaction.GuildID,
+		UserID:   req.User.ID,
+		UserName: req.User.GlobalName,
+
+		// default values if the user doesn't exist.
+		Capacity: 3,
+	}
+
+	// will update the user model if they already exist.
+	err := c.DB.CreateUser(ctx, user)
+	if err != nil {
+		return nil, err
+	}
+
+	return user, nil
+}

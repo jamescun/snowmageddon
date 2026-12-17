@@ -1,0 +1,8 @@
+{
+  "db": "postgres://postgres:postgres@localhost/balls?sslmode=disable",
+  "discord": {
+    "appID": "1234...",
+    "token": "Bot aaa..."
+  },
+  "cooldown": 30
+}

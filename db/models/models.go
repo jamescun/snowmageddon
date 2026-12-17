@@ -1,0 +1,117 @@
+// Package models contains the Go equivalents of the database structures.
+package models
+
+import (
+	"math/rand/v2"
+	"time"
+	"uuid"
+)
+
+// User represents a single Discord user who has interacted with the bot.
+type User struct {
+	// ID is the internal reference for this user.
+	ID uuid.UUID `db:"id"`
+
+	// GuildID is the unique stable identifier for Discord server.
+	GuildID string `db:"guild_id"`
+
+	// UserID is the unique stable identifier assigned by Discord.
+	UserID string `db:"user_id"`
+
+	// UserName is the user-specified name for themselves.
+	UserName string `db:"user_name"`
+
+	// Balls are the current number of snowballs the user can throw, cannot
+	// exceed capacity.
+	Balls int `db:"balls"`
+
+	// Capacity are the maximum number of snowballs the user can collect.
+	Capacity int `db:"capacity"`
+
+	// Factor controls the hit factor of the random number generator.
+	//
+	// The factor is between 0 and 5, where zero has a 50% chance, 5 has a 100%
+	// chance.
+	Factor int `db:"factor"`
+
+	// Hit are the total number of hits this used has received.
+	Hit int `db:"hit"`
+
+	// Hits are the total number of hits this user has successfully thrown.
+	Hits int `db:"hits"`
+
+	// Coins are randomly allocated after hits to buy upgrades.
+	Coins int `db:"coins"`
+
+	// CreatedAt is when the first was first created.
+	CreatedAt time.Time `db:"created_at"`
+
+	// UpdatedAt is the last configuration applied to the user.
+	UpdatedAt time.Time `db:"updated_at"`
+
+	// CollectAt is the timestamp of the last snowball collection, it will be
+	// nil if the user has not collected yet.
+	CollectAt *time.Time `db:"collect_at"`
+
+	// DeletedAt is not-nil when the user has deleted their profile.
+	DeletedAt *time.Time `db:"deleted_at"`
+}
+
+// Collect increments the number of snowballs up to the users configured
+// capacity. If the user still has balls to throw, it will be overwritten.
+func (u *User) Collect() {
+	u.Balls = rand.N(u.Capacity)
+
+	if u.Balls == 0 {
+		// ensure the user always gets at least one.
+		u.Balls = 1
+	}
+
+	u.CollectAt = new(time.Now())
+}
+
+// NextCollect returns the time interval before the user can collect more
+// snowballs, using the specified cooldown.
+func (u *User) NextCollect(cooldown time.Duration) time.Duration {
+	if u.CollectAt == nil {
+		return 0
+	}
+
+	return time.Until(u.CollectAt.Add(cooldown))
+}
+
+// Throw randomly determines if a snowball thrown by this user is a hit based
+// on their current randomness factor, returning the number of coins awarded.
+//
+// If the throw is a miss, zero is returned.
+//
+// It also decrements their remaining snowball count, and increments the coins
+// and hits count.
+func (u *User) Throw() int {
+	u.Balls--
+	if u.Balls < 0 {
+		// prevent decrementing below zero.
+		u.Balls = 0
+	}
+
+	if hit(u.Factor) {
+		award := rand.N(5)
+		if award == 0 {
+			// ensure the user always gets at least one coin.
+			award = 1
+		}
+
+		u.Hits++
+		u.Coins += award
+		return award
+	}
+
+	return 0
+}
+
+// hit returns true if a random number if below the given factor.
+func hit(factor int) bool {
+	n := rand.N(100)
+
+	return n < (50 + (factor * 10))
+}

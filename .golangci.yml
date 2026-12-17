@@ -1,0 +1,67 @@
+---
+version: "2"
+
+run:
+  tests: false
+
+linters:
+  default: "none"
+
+  enable:
+  - "asasalint"
+  - "asciicheck"
+  - "bidichk"
+  - "bodyclose"
+  - "errcheck"
+  - "exptostd"
+  - "forbidigo"
+  - "funcorder"
+  - "gocritic"
+  - "goheader"
+  - "gosec"
+  - "govet"
+  - "ineffassign"
+  - "lll"
+  - "modernize"
+  - "nilerr"
+  - "revive"
+  - "staticcheck"
+  - "unused"
+
+  settings:
+    errcheck:
+      check-type-assertions: true
+
+    gocritic:
+      disabled-checks:
+      # don't suggest tagged switches instead of ifs.
+      - "ifElseChain"
+
+    gosec:
+      excludes:
+      - "G301" # directory permissions.
+      - "G304" # file inclusion via variable.
+      - "G404" # weak random number generator.
+
+    lll:
+      line-length: 120
+
+    staticcheck:
+      checks:
+      # don't suggest tagged switches instead of ifs.
+      - "-QF1003"
+
+  exclusions:
+    rules:
+    # ignore `defer .Close()` lines.
+    - source: "\\s+defer\\s.+\\.Close()"
+      linters: [ "errcheck" ]
+
+    # allow forbidden Go in executable files.
+    - path: "main.go"
+      linters: [ "forbidigo" ]
+
+
+formatters:
+  enable:
+  - "gofumpt"
