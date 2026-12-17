@@ -1,0 +1,67 @@
+name: "snowmageddon"
+
+configs:
+  snowmageddon:
+    content: |
+      {
+        "db":"postgres://${POSTGRES_USER:-snowmageddon}:${POSTGRES_PASSWORD}@db/${POSTGRES_DB:-snowmageddon}?sslmode=disable",
+        "discord": {
+          "appID": "${DISCORD_APPID}",
+          "token": "${DISCORD_TOKEN}"
+        },
+        "cooldown": 30
+      }
+
+services:
+  snowmageddon:
+    build: "."
+    restart: "unless-stopped"
+    configs:
+    - source: "snowmageddon"
+      target: "/config.json"
+      uid: "65534"
+      gid: "65534"
+      mode: 0400
+    depends_on:
+      migrate:
+        condition: "service_completed_successfully"
+    command: [ "/config.json" ]
+    networks:
+    - "snowmageddon"
+
+  migrate:
+    image: "migrate/migrate:4"
+    depends_on:
+      db:
+        condition: "service_healthy"
+    environment:
+      PGUSER: "${POSTGRES_USER:-snowmageddon}"
+      PGPASSWORD: "${POSTGRES_PASSWORD}"
+    volumes:
+    - "./db/migrations:/migrations:ro"
+    command: [ "-path", "/migrations", "-database", "postgres://db/${POSTGRES_DB:-snowmageddon}?sslmode=disable", "up" ]
+    networks:
+    - "snowmageddon"
+
+  db:
+    image: "postgres:19"
+    restart: "unless-stopped"
+    environment:
+      POSTGRES_USER: "${POSTGRES_USER:-snowmageddon}"
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD}"
+      POSTGRES_DB: "${POSTGRES_DB}"
+    volumes:
+    - "postgres_data:/var/lib/postgresql"
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}" ]
+      interval: "5s"
+      timeout: "5s"
+      retries: 5
+    networks:
+    - "snowmageddon"
+
+volumes:
+  postgres_data:
+
+networks:
+  snowmageddon:
