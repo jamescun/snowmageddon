@@ -11,9 +11,9 @@ commit := `git rev-parse HEAD`
 [group("build")]
 [doc("build the binary")]
 build:
-	CGO_ENABLED=0 go build -trimpath -ldflags "-s -w \
-		-X go.jamescun.com/main.commit={{ commit }} \
-	" -o dist/balls main.go
+	CGO_ENABLED=0 go build -trimpath \
+	-ldflags "-s -w -X main.commit={{ commit }}" \
+	-o dist/snowmageddon main.go
 
 
 [group("build")]
@@ -29,7 +29,7 @@ run:
 [group("deploy")]
 [doc("apply migrations to a database")]
 migrate hostname:
-	migrate -path db/migrations -database postgres://{{ hostname }}/balls?sslmode=disable up
+	migrate -path db/migrations -database postgres://{{ hostname }}/snowmageddon?sslmode=disable up
 
 
 ##############################################################################
