@@ -49,11 +49,11 @@ services:
     environment:
       POSTGRES_USER: "${POSTGRES_USER:-snowmageddon}"
       POSTGRES_PASSWORD: "${POSTGRES_PASSWORD}"
-      POSTGRES_DB: "${POSTGRES_DB}"
+      POSTGRES_DB: "${POSTGRES_DB:-snowmageddon}"
     volumes:
     - "postgres_data:/var/lib/postgresql"
     healthcheck:
-      test: [ "CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}" ]
+      test: [ "CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-snowmageddon} -d ${POSTGRES_DB:-snowmageddon}" ]
       interval: "5s"
       timeout: "5s"
       retries: 5
