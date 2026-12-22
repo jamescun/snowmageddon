@@ -32,6 +32,11 @@ func (c *Commands) Throw(ctx context.Context, req *slash.Request) (*discordgo.In
 		return nil, fmt.Errorf("target option did not contain user")
 	}
 
+	// users cannot throw snowballs at themselves.
+	if user.UserID == target.ID {
+		return slash.ReplyEphemeral("Why would you throw a snowball at yourself?"), nil
+	}
+
 	targetUser := &models.User{
 		GuildID:  req.Interaction.GuildID,
 		UserID:   target.ID,
