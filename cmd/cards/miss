@@ -1,3 +1,3 @@
-**<@{{ .Source.UserID }}> threw a snowball...** <a:snowball_fight:1583216317794750575>
+@silent **<@{{ .Source.UserID }}> threw a snowball...** <a:snowball_fight:1583216317794750575>
 
 and better luck next time, <@{{ .Target.UserID }}> skillfully dodged it! :innocent:

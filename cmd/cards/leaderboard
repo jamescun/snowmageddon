@@ -1,4 +1,4 @@
-**Most Hit** :joy:
+@silent **Most Hit** :joy:
 {{ range .Hit }}
 <@{{ .UserID }}> - **{{ .Hit }}**
 {{ end }}
