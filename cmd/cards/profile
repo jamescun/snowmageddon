@@ -1,4 +1,4 @@
-@silent **Profile for <@{{ .User.UserID }}>:**
+**Profile for <@{{ .User.UserID }}>:**
 Snowballs/Capacity: **{{ .User.Balls }}/{{ .User.Capacity }}**
 Hit Factor: **{{ .User.Factor }}/5**
 Kill/Death Ratio: **{{ .User.Hits }}/{{ .User.Hit }}**

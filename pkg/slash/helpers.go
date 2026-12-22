@@ -43,7 +43,7 @@ func ReplyCard(tpl *template.Template, name string, data any, accent int) (*disc
 	return &discordgo.InteractionResponse{
 		Type: discordgo.InteractionResponseChannelMessageWithSource,
 		Data: &discordgo.InteractionResponseData{
-			Flags: discordgo.MessageFlagsIsComponentsV2,
+			Flags: discordgo.MessageFlagsIsComponentsV2 | discordgo.MessageFlagsSuppressNotifications,
 			Components: []discordgo.MessageComponent{
 				discordgo.Container{
 					AccentColor: new(accent),
