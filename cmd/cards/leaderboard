@@ -1,8 +1,10 @@
 **Most Hit** :joy:
-{{ range .Hit }}
+
+{{ range .Hit -}}
 <@{{ .UserID }}> - **{{ .Hit }}**
 {{ end }}
 **Most Successful Throws** :muscle:
-{{ range .Hits }}
+
+{{ range .Hits -}}
 <@{{ .UserID }}> - **{{ .Hits }}**
 {{ end }}
