@@ -106,8 +106,8 @@ func (u *User) Throw() int {
 
 	if hit(u.Factor) {
 		award := rand.N(5)
-		if award == 0 {
-			// ensure the user always gets at least one coin.
+		if award < 4 {
+			// ensure user is always awarded at least 1, 4/5 for critical hits.
 			award = 1
 		}
 
