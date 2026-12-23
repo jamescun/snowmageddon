@@ -12,10 +12,10 @@
       "maximum": 8
     },
     "factor": {
-      "base": 25,
+      "lower": 30,
+      "upper": 70,
       "cost": 20,
-      "upgrade": 25,
-      "maximum": 5
+      "upgrades": 5
     }
   }
 }

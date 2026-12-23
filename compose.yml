@@ -17,10 +17,10 @@ configs:
             "maximum": ${GAME_CAPACITY_MAXIMUM:-8}
           },
           "factor": {
-            "base": ${GAME_FACTOR_BASE:-25},
+            "lower": ${GAME_FACTOR_LOWER:-30},
+            "upper": ${GAME_FACTOR_UPPER:-70},
             "cost": ${GAME_FACTOR_COST:-20},
-            "upgrade": ${GAME_FACTOR_UPGRADE:-25},
-            "maximum": ${GAME_FACTOR_MAXIMUM:-5}
+            "upgrades": ${GAME_FACTOR_UPGRADES:-5}
           }
         }
       }

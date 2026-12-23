@@ -117,49 +117,50 @@ func (c Capacity) WithDefaults() Capacity {
 //
 // The hit factor is:
 //
-//	(Base + (Upgrade * user factor)) / ((Base * 2) + (Upgrades * MaxUpgrades)).
+//	Lower + ((Upper - Lower) * user factor) / 100
 type Factor struct {
-	// Base is the minimum randomness value that all users receive before
-	// upgrades.
+	// Lower is the lower bound of the randomness used to calculate a hit,
+	// expressed as a percentage out of 100.
 	//
-	// If not set, 25 is the default.
-	Base int `json:"base,omitzero"`
+	// If not set, 30% is the default.
+	Lower int `json:"lower,omitzero"`
+
+	// Upper is the upper bound of the randomness used to calculate a hit when
+	// the user has purchased an upgraded factor, expressed as a percentage out
+	// of 100.
+	//
+	// If not set, 70% is the default.
+	Upper int `json:"upper,omitzero"`
 
 	// Cost is how many coins are required to purchase an upgraded factor.
 	//
 	// If not set, 20 is the default.
 	Cost int `json:"cost,omitzero"`
 
-	// Upgrade is the increase in randomness that each upgrade purchased by the
-	// user.
-	//
-	// If not set, 25 is the default.
-	Upgrade int `json:"upgrade,omitzero"`
-
-	// Maximum is the maximum number of factor upgrades a user can buy with
+	// Upgrades is the maximum number of upgrades a user can purchase with
 	// their coins.
 	//
 	// If not set, 5 is the default.
-	Maximum int `json:"maximum,omitzero"`
+	Upgrades int `json:"upgrades,omitzero"`
 }
 
 // WithDefaults returns [Factor] where zero values have their respective
 // default value set.
 func (f Factor) WithDefaults() Factor {
-	if f.Base == 0 {
-		f.Base = 25
+	if f.Lower == 0 {
+		f.Lower = 30
+	}
+
+	if f.Upper == 0 {
+		f.Upper = 70
 	}
 
 	if f.Cost == 0 {
 		f.Cost = 20
 	}
 
-	if f.Upgrade == 0 {
-		f.Upgrade = 25
-	}
-
-	if f.Maximum == 0 {
-		f.Maximum = 5
+	if f.Upgrades == 0 {
+		f.Upgrades = 5
 	}
 
 	return f

@@ -88,20 +88,21 @@ func (u *User) NextCollect(cooldown time.Duration) time.Duration {
 }
 
 // Throw randomly determines if a snowball thrown by this user is a hit based
-// on their current randomness factor, returning the number of coins awarded.
+// on their current factor and available upgrades, between a lower and upper
+// bound expressed as a percentage out of 100.
 //
 // If the throw is a miss, zero is returned.
 //
 // It also decrements their remaining snowball count, and increments the coins
 // and hits count.
-func (u *User) Throw(base, upgrade, maximum int) int {
+func (u *User) Throw(lower, upper, upgrades int) int {
 	u.Balls--
 	if u.Balls < 0 {
 		// prevent decrementing below zero.
 		u.Balls = 0
 	}
 
-	if hit(rand.IntN, u.Factor, base, upgrade, maximum) {
+	if hit(rand.IntN, lower, upper, upgrades, u.Factor) {
 		award := rand.N(5)
 		if award != 5 {
 			// ensure user is always awarded at least 1, 4/5 for critical hits.
@@ -116,15 +117,19 @@ func (u *User) Throw(base, upgrade, maximum int) int {
 	return 0
 }
 
-// hit returns true if a random number is below the users upgraded hit factor
-// for the game configuration.
+// hit calculates the success of a throw based on a lower and upper bound,
+// expressed as a percentage out of 100, with increased probability configured
+// by a users upgraded hit factor.
 //
 // rng should be a goroutine-safe randomness source.
-func hit(rng func(int) int, factor, base, upgrade, maximum int) bool {
-	total := (base * 2) + (upgrade * maximum)
-	target := base + (upgrade * factor)
+func hit(rng func(int) int, lower, upper, upgrades, user int) bool {
+	// incrementing unit between lower and upper bounds.
+	factor := (upper - lower) / upgrades
 
-	n := rng(total)
+	// lower bound plus upgraded factor.
+	target := lower + (factor * user)
+
+	n := rng(100)
 
 	return n < target
 }

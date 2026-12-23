@@ -10,53 +10,83 @@ func TestHit(t *testing.T) {
 	rng := rand.New(rand.NewChaCha8([32]byte{}))
 
 	tests := []struct {
-		factor, base, upgrade, maximum int
-		expected                       bool
+		user, lower, upper, upgrades int
+		expected                     bool
 	}{
-		{0, 25, 25, 5, false},
-		{0, 25, 25, 5, false},
-		{0, 25, 25, 5, true},
-		{0, 25, 25, 5, false},
-		{0, 25, 25, 5, false},
+		{0, 30, 70, 5, false},
+		{0, 30, 70, 5, false},
+		{0, 30, 70, 5, true},
+		{0, 30, 70, 5, false},
+		{0, 30, 70, 5, false},
+		{0, 30, 70, 5, false},
+		{0, 30, 70, 5, true},
+		{0, 30, 70, 5, false},
+		{0, 30, 70, 5, true},
+		{0, 30, 70, 5, false},
 
-		{1, 25, 25, 5, false},
-		{1, 25, 25, 5, true},
-		{1, 25, 25, 5, false},
-		{1, 25, 25, 5, true},
-		{1, 25, 25, 5, false},
+		{1, 30, 70, 5, false},
+		{1, 30, 70, 5, false},
+		{1, 30, 70, 5, false},
+		{1, 30, 70, 5, true},
+		{1, 30, 70, 5, false},
+		{1, 30, 70, 5, false},
+		{1, 30, 70, 5, true},
+		{1, 30, 70, 5, false},
+		{1, 30, 70, 5, false},
+		{1, 30, 70, 5, true},
 
-		{2, 25, 25, 5, false},
-		{2, 25, 25, 5, false},
-		{2, 25, 25, 5, false},
-		{2, 25, 25, 5, true},
-		{2, 25, 25, 5, true},
+		{2, 30, 70, 5, true},
+		{2, 30, 70, 5, false},
+		{2, 30, 70, 5, true},
+		{2, 30, 70, 5, true},
+		{2, 30, 70, 5, true},
+		{2, 30, 70, 5, false},
+		{2, 30, 70, 5, false},
+		{2, 30, 70, 5, false},
+		{2, 30, 70, 5, false},
+		{2, 30, 70, 5, true},
 
-		{3, 25, 25, 5, true},
-		{3, 25, 25, 5, true},
-		{3, 25, 25, 5, false},
-		{3, 25, 25, 5, false},
-		{3, 25, 25, 5, true},
+		{3, 30, 70, 5, false},
+		{3, 30, 70, 5, true},
+		{3, 30, 70, 5, false},
+		{3, 30, 70, 5, false},
+		{3, 30, 70, 5, true},
+		{3, 30, 70, 5, true},
+		{3, 30, 70, 5, true},
+		{3, 30, 70, 5, true},
+		{3, 30, 70, 5, true},
+		{3, 30, 70, 5, false},
 
-		{4, 25, 25, 5, true},
-		{4, 25, 25, 5, true},
-		{4, 25, 25, 5, true},
-		{4, 25, 25, 5, true},
-		{4, 25, 25, 5, true},
+		{4, 30, 70, 5, true},
+		{4, 30, 70, 5, true},
+		{4, 30, 70, 5, true},
+		{4, 30, 70, 5, true},
+		{4, 30, 70, 5, true},
+		{4, 30, 70, 5, true},
+		{4, 30, 70, 5, true},
+		{4, 30, 70, 5, true},
+		{4, 30, 70, 5, true},
+		{4, 30, 70, 5, false},
 
-		{5, 25, 25, 5, true},
-		{5, 25, 25, 5, true},
-		{5, 25, 25, 5, true},
-		{5, 25, 25, 5, true},
-		{5, 25, 25, 5, true},
+		{5, 30, 70, 5, true},
+		{5, 30, 70, 5, true},
+		{5, 30, 70, 5, true},
+		{5, 30, 70, 5, true},
+		{5, 30, 70, 5, true},
+		{5, 30, 70, 5, false},
+		{5, 30, 70, 5, true},
+		{5, 30, 70, 5, true},
+		{5, 30, 70, 5, true},
+		{5, 30, 70, 5, true},
 	}
 
 	for i, test := range tests {
-		target := hit(rng.IntN, test.factor, test.base, test.upgrade, test.maximum)
+		target := hit(rng.IntN, test.lower, test.upper, test.upgrades, test.user)
 
 		if test.expected != target {
 			t.Errorf(
-				"%d: expected hit %t, got %t (factor=%d, base=%d, upgrade=%d, maximum=%d)",
-				i, test.expected, target, test.factor, test.base, test.upgrade, test.maximum,
+				"%d: expected hit %t, got %t (user=%d, bounds=%d-%d, upgrades=%d)",
+				i, test.expected, target, test.user, test.lower, test.upper, test.upgrades,
 			)
 		}
 	}

@@ -32,8 +32,8 @@ func (c *Commands) Buy(ctx context.Context, req *slash.Request) (*discordgo.Inte
 		} else if slices.Contains(req.Message.Values, "factor") {
 			if user.Coins < c.Game.Factor.Cost {
 				return slash.ReplyEphemeral("you do not have enough coins"), nil
-			} else if user.Factor >= c.Game.Factor.Maximum {
-				return slash.ReplyEphemeral("you already have all %d upgrades", c.Game.Factor.Maximum), nil
+			} else if user.Factor >= c.Game.Factor.Upgrades {
+				return slash.ReplyEphemeral("you already have all %d upgrades", c.Game.Factor.Upgrades), nil
 			}
 
 			user.Coins -= c.Game.Factor.Cost
@@ -81,7 +81,7 @@ func (c *Commands) Buy(ctx context.Context, req *slash.Request) (*discordgo.Inte
 									Value: "factor",
 									Description: fmt.Sprintf(
 										"Hit more targets, %d coins (%d/%d)",
-										c.Game.Factor.Cost, user.Factor, c.Game.Factor.Maximum,
+										c.Game.Factor.Cost, user.Factor, c.Game.Factor.Upgrades,
 									),
 									Emoji: &discordgo.ComponentEmoji{Name: "📈"},
 								},
