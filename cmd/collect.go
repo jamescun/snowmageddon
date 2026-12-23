@@ -37,5 +37,8 @@ func (c *Commands) Collect(ctx context.Context, req *slash.Request) (*discordgo.
 		return nil, err
 	}
 
-	return slash.ReplyEphemeral("You now have %d snowballs, throw them wisely!", user.Balls), nil
+	return slash.ReplyEphemeral(
+		"You now have %d snowballs (out of %d), throw them wisely!",
+		user.Balls, user.Capacity,
+	), nil
 }
