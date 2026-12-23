@@ -16,6 +16,20 @@
       "upper": 70,
       "cost": 20,
       "upgrades": 5
+    },
+    "messages": {
+      "hit": [
+        "got it right in the face! <a:snowman_laughing:1583215517370552340>",
+        "got bonked! <a:santa_bonk:1585368940870107297>",
+        "wasn't fast enough! <a:snowman_dance:1585368879545458799>",
+        "should sit down after that one! <a:santa_hat_shake:1585369296698085557>"
+      ],
+      "miss": [
+        "skillfully dodged it, better luck next time! <a:partyparrot_santa:1585369366260752425>",
+        "will sleep peacefully tonight, try again later! <a:snowman:1585369247633117266>",
+        "was took quick, missed them! <a:pepe_santa_goose:1585369112555692264>",
+        "gets to keep playing, for now! <a:popcat_santa:1585369163583463574>"
+      ]
     }
   }
 }
