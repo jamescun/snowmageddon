@@ -5,6 +5,7 @@ package configv1
 import (
 	"encoding/json/v2"
 	"fmt"
+	"math/rand/v2"
 	"os"
 )
 
@@ -60,6 +61,10 @@ type Game struct {
 
 	// Factor configures the randomness of hits between users.
 	Factor Factor `json:"factor"`
+
+	// Messages optionally configures a random message to be displayed after a
+	// hit or a miss.
+	Messages Messages `json:"messages"`
 }
 
 // WithDefaults returns [Game] where zero values have their respective default
@@ -164,4 +169,34 @@ func (f Factor) WithDefaults() Factor {
 	}
 
 	return f
+}
+
+// Messages optionally configures a random message to be displayed after a hit
+// or a miss.
+type Messages struct {
+	// Hit is a random message to be displayed after a successful hit.
+	Hit []string `json:"hit,omitempty"`
+
+	// Miss is a random message to be displayed after a missed hit.
+	Miss []string `json:"miss,omitempty"`
+}
+
+// GetHit returns a random message from [Messages.Hit], or a default value if
+// none are configured.
+func (m Messages) GetHit(defaultMessage string) string {
+	if len(m.Hit) == 0 {
+		return defaultMessage
+	}
+
+	return m.Hit[rand.Int()%len(m.Hit)]
+}
+
+// GetMiss returns a random message from [Messages.Miss], or a default value if
+// none are configured.
+func (m Messages) GetMiss(defaultMessage string) string {
+	if len(m.Miss) == 0 {
+		return defaultMessage
+	}
+
+	return m.Miss[rand.Int()%len(m.Miss)]
 }

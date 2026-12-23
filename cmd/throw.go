@@ -7,6 +7,8 @@ import (
 	"go.jamescun.com/snowmageddon/db/models"
 	"go.jamescun.com/snowmageddon/pkg/slash"
 
+	configv1 "go.jamescun.com/snowmageddon/api/v1/config"
+
 	"github.com/bwmarrin/discordgo"
 )
 
@@ -74,7 +76,8 @@ func (c *Commands) Throw(ctx context.Context, req *slash.Request) (*discordgo.In
 	}
 
 	return slash.ReplyCard(cards, "hit", struct {
+		Game           configv1.Game
 		Source, Target *models.User
 		Coins          int
-	}{user, targetUser, award}, 0x34E718)
+	}{c.Game, user, targetUser, award}, 0x34E718)
 }
