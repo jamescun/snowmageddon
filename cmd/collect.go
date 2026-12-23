@@ -2,6 +2,7 @@ package cmd
 
 import (
 	"context"
+	"time"
 
 	"go.jamescun.com/snowmageddon/pkg/slash"
 
@@ -17,7 +18,7 @@ func (c *Commands) Collect(ctx context.Context, req *slash.Request) (*discordgo.
 		return nil, err
 	}
 
-	if next := user.NextCollect(c.Cooldown); next > 0 {
+	if next := user.NextCollect(time.Duration(c.Game.Cooldown) * time.Second); next > 0 {
 		if user.Balls != 0 {
 			// ignore cooldown warning if the user still has snowballs.
 			return slash.ReplyEphemeral("You still have %d balls left to throw.", user.Balls), nil

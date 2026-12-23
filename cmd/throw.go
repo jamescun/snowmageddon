@@ -43,7 +43,7 @@ func (c *Commands) Throw(ctx context.Context, req *slash.Request) (*discordgo.In
 		UserName: target.GlobalName,
 
 		// default values if the user doesn't exist.
-		Capacity: 3,
+		Capacity: c.Game.Capacity.Base,
 	}
 
 	// ensure the target user exists if not already.
@@ -52,7 +52,7 @@ func (c *Commands) Throw(ctx context.Context, req *slash.Request) (*discordgo.In
 		return nil, err
 	}
 
-	award := user.Throw()
+	award := user.Throw(c.Game.Factor.Base, c.Game.Factor.Upgrade, c.Game.Factor.Maximum)
 
 	// decrements balls, increment coins on source user.
 	err = c.DB.UpdateUser(ctx, user)

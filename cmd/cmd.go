@@ -5,11 +5,12 @@ import (
 	"context"
 	"embed"
 	"text/template"
-	"time"
 
 	"go.jamescun.com/snowmageddon/db"
 	"go.jamescun.com/snowmageddon/db/models"
 	"go.jamescun.com/snowmageddon/pkg/slash"
+
+	configv1 "go.jamescun.com/snowmageddon/api/v1/config"
 
 	"github.com/bwmarrin/discordgo"
 )
@@ -25,9 +26,8 @@ var (
 type Commands struct {
 	DB db.DB
 
-	// Cooldown configures the duration between user attempts to collect more
-	// snowballs.
-	Cooldown time.Duration
+	// Game configures gameplay progression, such as cooldown and hit factor.
+	Game configv1.Game
 }
 
 // Register the slash commands with the Discord API.
@@ -80,7 +80,7 @@ func (c *Commands) getUser(ctx context.Context, req *slash.Request) (*models.Use
 		UserName: req.User.GlobalName,
 
 		// default values if the user doesn't exist.
-		Capacity: 3,
+		Capacity: c.Game.Capacity.Base,
 	}
 
 	// will update the user model if they already exist.

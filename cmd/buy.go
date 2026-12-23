@@ -21,20 +21,22 @@ func (c *Commands) Buy(ctx context.Context, req *slash.Request) (*discordgo.Inte
 	if req.Message != nil {
 		// handle reply to the message.
 		if slices.Contains(req.Message.Values, "capacity") {
-			if user.Coins < 10 {
+			if user.Coins < c.Game.Capacity.Cost {
 				return slash.ReplyEphemeral("you do not have enough coins"), nil
+			} else if user.Capacity >= c.Game.Capacity.Maximum {
+				return slash.ReplyEphemeral("you already have all %d upgrades", c.Game.Capacity.Maximum), nil
 			}
 
-			user.Coins -= 10
+			user.Coins -= c.Game.Capacity.Cost
 			user.Capacity++
 		} else if slices.Contains(req.Message.Values, "factor") {
-			if user.Coins < 20 {
+			if user.Coins < c.Game.Factor.Cost {
 				return slash.ReplyEphemeral("you do not have enough coins"), nil
-			} else if user.Factor >= 5 {
-				return slash.ReplyEphemeral("you do not have enough coins"), nil
+			} else if user.Factor >= c.Game.Factor.Maximum {
+				return slash.ReplyEphemeral("you already have all %d upgrades", c.Game.Factor.Maximum), nil
 			}
 
-			user.Coins -= 20
+			user.Coins -= c.Game.Factor.Cost
 			user.Factor++
 		} else {
 			return nil, fmt.Errorf("unknown menu option")
@@ -47,6 +49,9 @@ func (c *Commands) Buy(ctx context.Context, req *slash.Request) (*discordgo.Inte
 
 		return slash.ReplyEphemeral("you have upgraded!"), nil
 	}
+
+	// TODO(jc): only display upgrades that are still available to the user,
+	// and have not been maxed out.
 
 	return &discordgo.InteractionResponse{
 		Type: discordgo.InteractionResponseChannelMessageWithSource,
@@ -63,16 +68,22 @@ func (c *Commands) Buy(ctx context.Context, req *slash.Request) (*discordgo.Inte
 							Placeholder: "Select Upgrade",
 							Options: []discordgo.SelectMenuOption{
 								{
-									Label:       "More Capacity",
-									Value:       "capacity",
-									Description: "Carry more snowballs, 10 coins",
-									Emoji:       &discordgo.ComponentEmoji{Name: "🛍️"},
+									Label: "More Capacity",
+									Value: "capacity",
+									Description: fmt.Sprintf(
+										"Carry more snowballs, %d coins (%d/%d)",
+										c.Game.Capacity.Cost, user.Capacity, c.Game.Capacity.Maximum,
+									),
+									Emoji: &discordgo.ComponentEmoji{Name: "🛍️"},
 								},
 								{
-									Label:       "Better Hit Factor",
-									Value:       "factor",
-									Description: "Hit more targets, 20 coins",
-									Emoji:       &discordgo.ComponentEmoji{Name: "📈"},
+									Label: "Better Hit Factor",
+									Value: "factor",
+									Description: fmt.Sprintf(
+										"Hit more targets, %d coins (%d/%d)",
+										c.Game.Factor.Cost, user.Factor, c.Game.Factor.Maximum,
+									),
+									Emoji: &discordgo.ComponentEmoji{Name: "📈"},
 								},
 							},
 						},

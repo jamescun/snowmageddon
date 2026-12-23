@@ -9,7 +9,20 @@ configs:
           "appID": "${DISCORD_APPID}",
           "token": "${DISCORD_TOKEN}"
         },
-        "cooldown": 30
+        "game": {
+          "cooldown": ${GAME_COOLDOWN:-30},
+          "capacity": {
+            "base": ${GAME_CAPACITY_BASE:-3},
+            "cost": ${GAME_CAPACITY_COST:-10},
+            "maximum": ${GAME_CAPACITY_MAXIMUM:-8}
+          },
+          "factor": {
+            "base": ${GAME_FACTOR_BASE:-25},
+            "cost": ${GAME_FACTOR_COST:-20},
+            "upgrade": ${GAME_FACTOR_UPGRADE:-25},
+            "maximum": ${GAME_FACTOR_MAXIMUM:-5}
+          }
+        }
       }
 
 services:

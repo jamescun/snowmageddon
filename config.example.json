@@ -4,5 +4,18 @@
     "appID": "1234...",
     "token": "Bot aaa..."
   },
-  "cooldown": 30
+  "game": {
+    "cooldown": 30,
+    "capacity": {
+      "base": 3,
+      "cost": 10,
+      "maximum": 8
+    },
+    "factor": {
+      "base": 25,
+      "cost": 20,
+      "upgrade": 25,
+      "maximum": 5
+    }
+  }
 }

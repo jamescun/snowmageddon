@@ -29,9 +29,6 @@ type User struct {
 	Capacity int `db:"capacity"`
 
 	// Factor controls the hit factor of the random number generator.
-	//
-	// The factor is between 0 and 5, where zero has a 50% chance, 5 has a 100%
-	// chance.
 	Factor int `db:"factor"`
 
 	// Hit are the total number of hits this used has received.
@@ -97,14 +94,14 @@ func (u *User) NextCollect(cooldown time.Duration) time.Duration {
 //
 // It also decrements their remaining snowball count, and increments the coins
 // and hits count.
-func (u *User) Throw() int {
+func (u *User) Throw(base, upgrade, maximum int) int {
 	u.Balls--
 	if u.Balls < 0 {
 		// prevent decrementing below zero.
 		u.Balls = 0
 	}
 
-	if hit(u.Factor) {
+	if hit(rand.IntN, u.Factor, base, upgrade, maximum) {
 		award := rand.N(5)
 		if award < 4 {
 			// ensure user is always awarded at least 1, 4/5 for critical hits.
@@ -119,9 +116,15 @@ func (u *User) Throw() int {
 	return 0
 }
 
-// hit returns true if a random number if below the given factor.
-func hit(factor int) bool {
-	n := rand.N(150)
+// hit returns true if a random number is below the users upgraded hit factor
+// for the game configuration.
+//
+// rng should be a goroutine-safe randomness source.
+func hit(rng func(int) int, factor, base, upgrade, maximum int) bool {
+	total := (base * 2) + (upgrade * maximum)
+	target := base + (upgrade * factor)
 
-	return n < (25 + (factor * 25))
+	n := rng(total)
+
+	return n < target
 }

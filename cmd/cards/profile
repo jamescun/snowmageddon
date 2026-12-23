@@ -1,5 +1,5 @@
 **Profile for <@{{ .User.UserID }}>:**
 Snowballs/Capacity: **{{ .User.Balls }}/{{ .User.Capacity }}**
-Hit Factor: **{{ .User.Factor }}/5**
+Hit Factor: **{{ .User.Factor }}/{{ .Game.Factor.Maximum }}**
 Kill/Death Ratio: **{{ .User.Hits }}/{{ .User.Hit }}**
 Coins: **{{ .User.Coins }}**

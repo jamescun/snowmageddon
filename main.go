@@ -9,7 +9,6 @@ import (
 	"log/slog"
 	"os"
 	"os/signal"
-	"time"
 
 	"go.jamescun.com/snowmageddon/cmd"
 	"go.jamescun.com/snowmageddon/db"
@@ -40,8 +39,8 @@ func run(ctx context.Context, log *slog.Logger) error {
 	defer pg.Close()
 
 	app := &cmd.Commands{
-		DB:       pg,
-		Cooldown: time.Duration(cfg.Cooldown) * time.Second,
+		DB:   pg,
+		Game: cfg.Game.WithDefaults(),
 	}
 
 	srv, err := slash.New(ctx, log, cfg.Discord.AppID, cfg.Discord.Token)

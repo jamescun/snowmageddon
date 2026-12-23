@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 
+	configv1 "go.jamescun.com/snowmageddon/api/v1/config"
 	"go.jamescun.com/snowmageddon/db/models"
 	"go.jamescun.com/snowmageddon/pkg/slash"
 
@@ -31,7 +32,7 @@ func (c *Commands) Profile(ctx context.Context, req *slash.Request) (*discordgo.
 			UserName: target.GlobalName,
 
 			// default values if the user doesn't exist.
-			Capacity: 3,
+			Capacity: c.Game.Capacity.Base,
 		}
 
 		// ensure the target user exists if not already.
@@ -44,6 +45,7 @@ func (c *Commands) Profile(ctx context.Context, req *slash.Request) (*discordgo.
 	}
 
 	return slash.ReplyCard(cards, "profile", struct {
+		Game configv1.Game
 		User *models.User
-	}{user}, 0x7289da)
+	}{c.Game, user}, 0x7289da)
 }
