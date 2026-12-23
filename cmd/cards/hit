@@ -4,4 +4,4 @@ and <@{{ .Target.UserID }}> got it right in the face! <a:snowman_laughing:158321
 
 {{ if (gt .Coins 1) }}**CRITICAL HIT**
 {{ end -}}
--# +{{ .Coins }} :coin: ({{ .Source.Balls }} snowballs remaining)
+-# **+{{ .Coins }}** :coin: ({{ .Source.Balls }} snowballs remaining)
