@@ -57,14 +57,24 @@ type User struct {
 	DeletedAt *time.Time `db:"deleted_at"`
 }
 
-// Collect increments the number of snowballs up to the users configured
-// capacity. If the user still has balls to throw, it will be overwritten.
+// Collect applies a random increment to the number of snowballs a user has up
+// to the users configured capacity.
 func (u *User) Collect() {
-	u.Balls = rand.N(u.Capacity)
+	if u.Balls == u.Capacity {
+		// user has already collected their maximum capacity.
+		return
+	}
 
-	if u.Balls == 0 {
+	inc := rand.N(u.Capacity)
+	if inc == 0 {
 		// ensure the user always gets at least one.
-		u.Balls = 1
+		inc = 1
+	}
+
+	u.Balls += inc
+	if u.Balls > u.Capacity {
+		// ensure count doesn't exceed capacity.
+		u.Balls = u.Capacity
 	}
 
 	u.CollectAt = new(time.Now())

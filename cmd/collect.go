@@ -17,11 +17,12 @@ func (c *Commands) Collect(ctx context.Context, req *slash.Request) (*discordgo.
 		return nil, err
 	}
 
-	if user.Balls != 0 {
-		return slash.ReplyEphemeral("You still have %d balls left to throw.", user.Balls), nil
-	}
-
 	if next := user.NextCollect(c.Cooldown); next > 0 {
+		if user.Balls != 0 {
+			// ignore cooldown warning if the user still has snowballs.
+			return slash.ReplyEphemeral("You still have %d balls left to throw.", user.Balls), nil
+		}
+
 		return slash.ReplyEphemeral(
 			"Oh no! You need to wait another %.0f seconds to collect again!",
 			next.Seconds(),
