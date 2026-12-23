@@ -121,7 +121,7 @@ func (u *User) Throw() int {
 
 // hit returns true if a random number if below the given factor.
 func hit(factor int) bool {
-	n := rand.N(100)
+	n := rand.N(150)
 
-	return n < (50 + (factor * 10))
+	return n < (25 + (factor * 25))
 }
