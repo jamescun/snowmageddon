@@ -103,7 +103,7 @@ func (u *User) Throw(base, upgrade, maximum int) int {
 
 	if hit(rand.IntN, u.Factor, base, upgrade, maximum) {
 		award := rand.N(5)
-		if award < 4 {
+		if award != 5 {
 			// ensure user is always awarded at least 1, 4/5 for critical hits.
 			award = 1
 		}
