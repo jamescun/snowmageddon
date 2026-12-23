@@ -64,8 +64,9 @@ func (c *Commands) Throw(ctx context.Context, req *slash.Request) (*discordgo.In
 
 	if award == 0 {
 		return slash.ReplyCard(cards, "miss", struct {
+			Game           configv1.Game
 			Source, Target *models.User
-		}{user, targetUser}, 0xED5555)
+		}{c.Game, user, targetUser}, 0xED5555)
 	}
 
 	// increment number of hits on target user.
