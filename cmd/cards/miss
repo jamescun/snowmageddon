@@ -1,5 +1,5 @@
 **<@{{ .Source.UserID }}> threw a snowball...** <a:snowball_fight:1583216317794750575>
 
-<@{{ .Target.UserID }}> {{ .Game.Messages.GetMiss "skillfully dodged it, better luck next time! :innocent:"}}
+and <@{{ .Target.UserID }}> {{ .Game.Messages.GetMiss "skillfully dodged it, better luck next time! :innocent:"}}
 
 -# ({{ .Source.Balls }} snowballs remaining)
