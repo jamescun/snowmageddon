@@ -109,7 +109,7 @@ func (u *User) Throw(lower, upper, upgrades int) int {
 			award = 1
 		}
 
-		if rand.IntN(5) == 0 {
+		if rand.IntN(5) == 4 {
 			// award a critical hit 1/5 times.
 			award = 10
 		}
