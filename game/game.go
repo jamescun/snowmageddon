@@ -151,7 +151,6 @@ func (e *Engine) Buy(user *models.User, upgrade Upgrade) error {
 func (e *Engine) Collect(user *models.User) error {
 	if user.Balls == user.Capacity {
 		// user already has all the snowballs they can collect.
-		user.CollectAt = new(e.now())
 		return nil
 	}
 
@@ -173,7 +172,6 @@ func (e *Engine) Collect(user *models.User) error {
 
 		if user.Balls != 0 {
 			// user still has balls to throw, silently ignore.
-			user.CollectAt = new(e.now())
 			return nil
 		}
 
