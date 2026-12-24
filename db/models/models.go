@@ -62,7 +62,7 @@ func (u *User) Collect() {
 		return
 	}
 
-	inc := rand.N(u.Capacity)
+	inc := rand.N(u.Capacity + 1)
 	if inc == 0 {
 		// ensure the user always gets at least one.
 		inc = 1
