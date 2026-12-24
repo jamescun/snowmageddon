@@ -54,7 +54,12 @@ type Game struct {
 	// snowballs, in seconds.
 	//
 	// If not set, 30 is the default.
-	Cooldown int `json:"cooldown"`
+	Cooldown int `json:"cooldown,omitzero"`
+
+	// Crits configures the 1/n critical hit factor.
+	//
+	// If not set, 10 is the default.
+	Crits int `json:"crits,omitzero"`
 
 	// Capacity configures the initial and upgraded capacity for users.
 	Capacity Capacity `json:"capacity"`
@@ -72,6 +77,10 @@ type Game struct {
 func (g Game) WithDefaults() Game {
 	if g.Cooldown == 0 {
 		g.Cooldown = 30
+	}
+
+	if g.Crits == 0 {
+		g.Crits = 10
 	}
 
 	g.Capacity = g.Capacity.WithDefaults()

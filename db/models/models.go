@@ -94,11 +94,13 @@ func (u *User) NextCollect(cooldown time.Duration) time.Duration {
 // on their current factor and available upgrades, between a lower and upper
 // bound expressed as a percentage out of 100.
 //
+// crits configures the 1/n factor for critical hits after a successful throw.
+//
 // If the throw is a miss, zero is returned.
 //
 // It also decrements their remaining snowball count, and increments the coins
 // and hits count or increments the misses count.
-func (u *User) Throw(lower, upper, upgrades int) int {
+func (u *User) Throw(lower, upper, upgrades, crits int) int {
 	u.Balls--
 	if u.Balls < 0 {
 		// prevent decrementing below zero.
@@ -112,8 +114,8 @@ func (u *User) Throw(lower, upper, upgrades int) int {
 			award = 1
 		}
 
-		if rand.IntN(10) == 9 {
-			// award a critical hit 1/10 times.
+		if rand.IntN(crits) == (crits - 1) {
+			// award a critical hit 1/n times.
 			award = 10
 		}
 

@@ -54,7 +54,13 @@ func (c *Commands) Throw(ctx context.Context, req *slash.Request) (*discordgo.In
 		return nil, err
 	}
 
-	award := user.Throw(c.Game.Factor.Lower, c.Game.Factor.Upper, c.Game.Factor.Upgrades)
+	// NOTE(jc): should probably move the throw logic out of the db model.
+	award := user.Throw(
+		c.Game.Factor.Lower,
+		c.Game.Factor.Upper,
+		c.Game.Factor.Upgrades,
+		c.Game.Crits,
+	)
 
 	// decrements balls, increment coins on source user.
 	err = c.DB.UpdateUser(ctx, user)

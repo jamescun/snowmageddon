@@ -6,6 +6,7 @@
   },
   "game": {
     "cooldown": 30,
+    "crits": 10,
     "capacity": {
       "base": 3,
       "cost": 10,

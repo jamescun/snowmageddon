@@ -11,6 +11,7 @@ configs:
         },
         "game": {
           "cooldown": ${GAME_COOLDOWN:-30},
+          "crits": ${GAME_CRITS:-10},
           "capacity": {
             "base": ${GAME_CAPACITY_BASE:-3},
             "cost": ${GAME_CAPACITY_COST:-10},
