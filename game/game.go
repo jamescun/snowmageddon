@@ -56,6 +56,9 @@ const (
 
 	// Factor increases the probability of this user hitting another.
 	Factor
+
+	// Cooldown decreases the time between collecting snowballs.
+	Cooldown
 )
 
 // NewUpgrade initializes a new [Upgrade] from it's string equivalent, or -1
@@ -66,6 +69,8 @@ func NewUpgrade(s string) Upgrade {
 		return Capacity
 	case "factor":
 		return Factor
+	case "cooldown":
+		return Cooldown
 
 	default:
 		return -1
@@ -78,6 +83,8 @@ func (u Upgrade) String() string {
 		return "capacity"
 	case Factor:
 		return "factor"
+	case Cooldown:
+		return "cooldown"
 
 	default:
 		return "unknown"
@@ -115,6 +122,16 @@ func (e *Engine) Buy(user *models.User, upgrade Upgrade) error {
 		user.Factor++
 		user.Coins -= e.cfg.Factor.Cost
 
+	case Cooldown:
+		if user.Cooldown >= e.cfg.Cooldown.Upgrades() {
+			return ErrNoUpgrades
+		} else if user.Coins < e.cfg.Cooldown.Cost {
+			return ErrNotEnoughCoins
+		}
+
+		user.Cooldown++
+		user.Coins -= e.cfg.Cooldown.Cost
+
 	default:
 		return fmt.Errorf("unknown upgrade %s (%d)", upgrade, upgrade)
 	}
@@ -140,8 +157,14 @@ func (e *Engine) Collect(user *models.User) error {
 	// calculate cooldown duration remaining, if any.
 	var remaining time.Duration
 	if user.CollectAt != nil {
-		elapsed := user.CollectAt.Add(time.Duration(e.cfg.Cooldown) * time.Second)
-		remaining = elapsed.Sub(e.now())
+		// calculate cooldown from base minus purchases upgrade steps.
+		cooldown := e.cfg.Cooldown.Base - (e.cfg.Cooldown.Step * user.Cooldown)
+
+		if cooldown > 0 {
+			// ensure cooldown is never negative after a configuration change.
+			elapsed := user.CollectAt.Add(time.Duration(cooldown) * time.Second)
+			remaining = elapsed.Sub(e.now())
+		}
 	}
 
 	if remaining > 0 {

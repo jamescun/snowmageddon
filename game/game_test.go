@@ -23,8 +23,12 @@ func TestEngine(t *testing.T) {
 
 	eng := &Engine{
 		cfg: configv1.Game{
-			Cooldown: 30,
-			Crits:    10,
+			Cooldown: configv1.Cooldown{
+				Base: 30,
+				Step: 5,
+				Cost: 10,
+			},
+			Crits: 10,
 			Capacity: configv1.Capacity{
 				Base:    3,
 				Cost:    10,
@@ -35,6 +39,10 @@ func TestEngine(t *testing.T) {
 				Upper:    70,
 				Cost:     20,
 				Upgrades: 5,
+			},
+			Awards: configv1.Awards{
+				Maximum:  3,
+				Critical: 10,
 			},
 		},
 		now: func() time.Time {
@@ -59,6 +67,10 @@ func TestEngine(t *testing.T) {
 			{"Factor/NoCoins", &models.User{}, Factor, &models.User{}, ErrNotEnoughCoins},
 			{"Factor/NotEnoughCoins", &models.User{Coins: 19}, Factor, &models.User{Coins: 19}, ErrNotEnoughCoins},
 			{"Factor/NoUpgrades", &models.User{Factor: 5, Coins: 25}, Factor, &models.User{Factor: 5, Coins: 25}, ErrNoUpgrades},
+			{"Cooldown", &models.User{Coins: 15}, Cooldown, &models.User{Cooldown: 1, Coins: 5}, nil},
+			{"Cooldown/NoCoins", &models.User{}, Cooldown, &models.User{}, ErrNotEnoughCoins},
+			{"Cooldown/NotEnoughCoins", &models.User{Coins: 9}, Cooldown, &models.User{Coins: 9}, ErrNotEnoughCoins},
+			{"Cooldown/NoUpgrades", &models.User{Cooldown: 6, Coins: 15}, Cooldown, &models.User{Cooldown: 6, Coins: 15}, ErrNoUpgrades},
 		}
 
 		for _, test := range tests {

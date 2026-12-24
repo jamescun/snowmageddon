@@ -49,11 +49,8 @@ type Discord struct {
 
 // Game configures gameplay progression, such as cooldown and hit factor.
 type Game struct {
-	// Cooldown configures the duration between user attempts to collect more
-	// snowballs, in seconds.
-	//
-	// If not set, 30 is the default.
-	Cooldown int `json:"cooldown,omitzero"`
+	// Cooldown configures the delay between snowball collections.
+	Cooldown Cooldown `json:"cooldown"`
 
 	// Crits configures the 1/n critical hit factor.
 	//
@@ -77,19 +74,59 @@ type Game struct {
 // WithDefaults returns [Game] where zero values have their respective default
 // value set.
 func (g Game) WithDefaults() Game {
-	if g.Cooldown == 0 {
-		g.Cooldown = 30
-	}
-
 	if g.Crits == 0 {
 		g.Crits = 10
 	}
 
+	g.Cooldown = g.Cooldown.WithDefaults()
 	g.Capacity = g.Capacity.WithDefaults()
 	g.Factor = g.Factor.WithDefaults()
 	g.Awards = g.Awards.WithDefaults()
 
 	return g
+}
+
+// Cooldown configures the delay between snowball collections.
+type Cooldown struct {
+	// Base is the starting value for the cooldown, in seconds.
+	//
+	// If not set, 30s is the default.
+	Base int `json:"base,omitzero"`
+
+	// Step is the decrement each upgrade purchases, in seconds. The maximum
+	// number of upgrades is Base / Step.
+	//
+	// If not set, 5s is the default.
+	Step int `json:"step,omitzero"`
+
+	// Cost is how many coins are required to purchase a decreased cooldown.
+	//
+	// If not set, 10 is the default.
+	Cost int `json:"cost,omitzero"`
+}
+
+// WithDefaults returns [Cooldown] where zero values have their respective
+// default value set.
+func (c Cooldown) WithDefaults() Cooldown {
+	if c.Base == 0 {
+		c.Base = 30
+	}
+
+	if c.Step == 0 {
+		c.Step = 5
+	}
+
+	if c.Cost == 0 {
+		c.Cost = 10
+	}
+
+	return c
+}
+
+// Upgrades returns the number of possible cooldown upgrades based on the
+// configured base and step.
+func (c Cooldown) Upgrades() int {
+	return c.Base / c.Step
 }
 
 // Capacity configures the initial and upgraded capacity for users.

@@ -10,7 +10,11 @@ configs:
           "token": "${DISCORD_TOKEN}"
         },
         "game": {
-          "cooldown": ${GAME_COOLDOWN:-30},
+          "cooldown": {
+            "base": ${GAME_COOLDOWN_BASE:-30},
+            "step": ${GAME_COOLDOWN_STEP:-5},
+            "cost": ${GAME_COOLDOWN_COST:-10}
+          },
           "crits": ${GAME_CRITS:-10},
           "capacity": {
             "base": ${GAME_CAPACITY_BASE:-3},

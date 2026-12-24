@@ -80,6 +80,14 @@ func (c *Commands) Buy(ctx context.Context, req *slash.Request) (*discordgo.Inte
 									),
 									Emoji: &discordgo.ComponentEmoji{Name: "📈"},
 								},
+								{
+									Label: fmt.Sprintf("Decreased Cooldown (%d seconds)", c.Config.Cooldown.Step),
+									Value: "cooldown",
+									Description: fmt.Sprintf(
+										"Less time between collections, %d coins, (%d/%d)",
+										c.Config.Cooldown.Cost, user.Cooldown, c.Config.Cooldown.Upgrades(),
+									),
+								},
 							},
 						},
 					},

@@ -5,7 +5,11 @@
     "token": "Bot aaa..."
   },
   "game": {
-    "cooldown": 30,
+    "cooldown": {
+      "base": 30,
+      "step": 5,
+      "cost": 10
+    },
     "crits": 10,
     "capacity": {
       "base": 3,

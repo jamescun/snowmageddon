@@ -30,6 +30,10 @@ type User struct {
 	// Factor controls the hit factor of the random number generator.
 	Factor int `db:"factor"`
 
+	// Cooldown is the number of step decrements in cooldown time the user has
+	// upgraded.
+	Cooldown int `db:"cooldown"`
+
 	// Hit are the total number of hits this user has received.
 	Hit int `db:"hit"`
 
@@ -56,16 +60,6 @@ type User struct {
 	DeletedAt *time.Time `db:"deleted_at"`
 }
 
-// Cooldown returns the duration of time since the last snowball collection, or
-// zero if the user has never collected.
-func (u *User) Cooldown() time.Duration {
-	if u.CollectAt == nil {
-		return 0
-	}
-
-	return time.Since(*u.CollectAt)
-}
-
 // HitRate returns the ratio of hits to misses expressed as a percentage, if
 // the user has not thrown yet, zero is returned.
 func (u *User) HitRate() float64 {
@@ -84,4 +78,14 @@ func (u *User) KDR() float64 {
 	}
 
 	return float64(u.Hits) / (float64(u.Hits) + float64(u.Hit)) * 100
+}
+
+// LastCollected returns the duration of time since the last snowball
+// collection, or zero if the user has not collected.
+func (u *User) LastCollected() time.Duration {
+	if u.CollectAt == nil {
+		return 0
+	}
+
+	return time.Since(*u.CollectAt)
 }
