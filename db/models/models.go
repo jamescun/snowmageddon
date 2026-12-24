@@ -80,6 +80,12 @@ func (u *User) KDR() float64 {
 	return float64(u.Hits) / (float64(u.Hits) + float64(u.Hit)) * 100
 }
 
+// GetCooldown returns the cooldown required for this user for the configured
+// base time period and step, in seconds.
+func (u *User) GetCooldown(base, step int) int {
+	return base - (step * u.Cooldown)
+}
+
 // LastCollected returns the duration of time since the last snowball
 // collection, or zero if the user has not collected.
 func (u *User) LastCollected() time.Duration {

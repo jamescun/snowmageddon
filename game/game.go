@@ -159,7 +159,7 @@ func (e *Engine) Collect(user *models.User) error {
 	var remaining time.Duration
 	if user.CollectAt != nil {
 		// calculate cooldown from base minus purchases upgrade steps.
-		cooldown := e.cfg.Cooldown.Base - (e.cfg.Cooldown.Step * user.Cooldown)
+		cooldown := user.GetCooldown(e.cfg.Cooldown.Base, e.cfg.Cooldown.Step)
 
 		if cooldown > 0 {
 			// ensure cooldown is never negative after a configuration change.
