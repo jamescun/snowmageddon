@@ -188,7 +188,7 @@ func (m Messages) GetHit(defaultMessage string) string {
 		return defaultMessage
 	}
 
-	return m.Hit[rand.Int()%len(m.Hit)]
+	return m.Hit[rand.IntN(len(m.Hit))]
 }
 
 // GetMiss returns a random message from [Messages.Miss], or a default value if
@@ -198,5 +198,5 @@ func (m Messages) GetMiss(defaultMessage string) string {
 		return defaultMessage
 	}
 
-	return m.Miss[rand.Int()%len(m.Miss)]
+	return m.Miss[rand.IntN(len(m.Miss))]
 }

@@ -103,13 +103,13 @@ func (u *User) Throw(lower, upper, upgrades int) int {
 	}
 
 	if hit(rand.IntN, lower, upper, upgrades, u.Factor) {
-		award := rand.IntN(3)
+		award := rand.IntN(4)
 		if award == 0 {
 			// ensure user is always awarded at least 1.
 			award = 1
 		}
 
-		if rand.IntN(5) == 5 {
+		if rand.IntN(5) == 0 {
 			// award a critical hit 1/5 times.
 			award = 10
 		}
