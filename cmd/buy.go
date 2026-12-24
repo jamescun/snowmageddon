@@ -87,6 +87,7 @@ func (c *Commands) Buy(ctx context.Context, req *slash.Request) (*discordgo.Inte
 										"Less time between collections, %d coins, (%d/%d)",
 										c.Config.Cooldown.Cost, user.Cooldown, c.Config.Cooldown.Upgrades(),
 									),
+									Emoji: &discordgo.ComponentEmoji{Name: "⏱️"},
 								},
 							},
 						},

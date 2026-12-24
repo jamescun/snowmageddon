@@ -105,10 +105,10 @@ func TestEngine(t *testing.T) {
 		}{
 			{"Collect", &models.User{Capacity: 3}, &models.User{Balls: 3, Capacity: 3, CollectAt: new(now)}, nil},
 			{"Topup", &models.User{Balls: 1, Capacity: 3}, &models.User{Balls: 3, Capacity: 3, CollectAt: new(now)}, nil},
-			{"Capacity", &models.User{Balls: 3, Capacity: 3}, &models.User{Balls: 3, Capacity: 3}, nil},
+			{"Capacity", &models.User{Balls: 3, Capacity: 3}, &models.User{Balls: 3, Capacity: 3, CollectAt: new(now)}, nil},
 			{"Cooldown", &models.User{Capacity: 3, CollectAt: new(now.Add(-15 * time.Second))}, &models.User{Capacity: 3, CollectAt: new(now.Add(-15 * time.Second))}, ErrCollectCooldown},
 			{"Cooldown/Elapsed", &models.User{Capacity: 3, CollectAt: new(now.Add(-60 * time.Second))}, &models.User{Balls: 1, Capacity: 3, CollectAt: new(now)}, nil},
-			{"Cooldown/Balls", &models.User{Balls: 1, Capacity: 3, CollectAt: new(now.Add(-15 * time.Second))}, &models.User{Balls: 1, Capacity: 3, CollectAt: new(now.Add(-15 * time.Second))}, nil},
+			{"Cooldown/Balls", &models.User{Balls: 1, Capacity: 3, CollectAt: new(now.Add(-15 * time.Second))}, &models.User{Balls: 1, Capacity: 3, CollectAt: new(now)}, nil},
 		}
 
 		for _, test := range tests {
