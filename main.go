@@ -12,6 +12,7 @@ import (
 
 	"go.jamescun.com/snowmageddon/cmd"
 	"go.jamescun.com/snowmageddon/db"
+	"go.jamescun.com/snowmageddon/game"
 	"go.jamescun.com/snowmageddon/pkg/slash"
 
 	configv1 "go.jamescun.com/snowmageddon/api/v1/config"
@@ -38,9 +39,12 @@ func run(ctx context.Context, log *slog.Logger) error {
 	}
 	defer pg.Close()
 
+	play := cfg.Game.WithDefaults()
+
 	app := &cmd.Commands{
-		DB:   pg,
-		Game: cfg.Game.WithDefaults(),
+		DB:     pg,
+		Config: play,
+		Game:   game.New(play),
 	}
 
 	srv, err := slash.New(ctx, log, cfg.Discord.AppID, cfg.Discord.Token)

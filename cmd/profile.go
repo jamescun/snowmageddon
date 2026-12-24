@@ -4,9 +4,10 @@ import (
 	"context"
 	"fmt"
 
-	configv1 "go.jamescun.com/snowmageddon/api/v1/config"
 	"go.jamescun.com/snowmageddon/db/models"
 	"go.jamescun.com/snowmageddon/pkg/slash"
+
+	configv1 "go.jamescun.com/snowmageddon/api/v1/config"
 
 	"github.com/bwmarrin/discordgo"
 )
@@ -26,14 +27,11 @@ func (c *Commands) Profile(ctx context.Context, req *slash.Request) (*discordgo.
 			return nil, fmt.Errorf("target option did not contain user")
 		}
 
-		targetUser := &models.User{
+		targetUser := c.Game.UserDefaults(&models.User{
 			GuildID:  req.Interaction.GuildID,
 			UserID:   target.ID,
 			UserName: target.GlobalName,
-
-			// default values if the user doesn't exist.
-			Capacity: c.Game.Capacity.Base,
-		}
+		})
 
 		// ensure the target user exists if not already.
 		err = c.DB.CreateUser(ctx, targetUser)
@@ -45,7 +43,7 @@ func (c *Commands) Profile(ctx context.Context, req *slash.Request) (*discordgo.
 	}
 
 	return slash.ReplyCard(cards, "profile", struct {
-		Game configv1.Game
-		User *models.User
-	}{c.Game, user}, 0x7289da)
+		Config configv1.Game
+		User   *models.User
+	}{c.Config, user}, 0x7289da)
 }

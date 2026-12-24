@@ -2,9 +2,10 @@ package cmd
 
 import (
 	"context"
+	"errors"
 	"fmt"
-	"slices"
 
+	"go.jamescun.com/snowmageddon/game"
 	"go.jamescun.com/snowmageddon/pkg/slash"
 
 	"github.com/bwmarrin/discordgo"
@@ -20,26 +21,20 @@ func (c *Commands) Buy(ctx context.Context, req *slash.Request) (*discordgo.Inte
 
 	if req.Message != nil {
 		// handle reply to the message.
-		if slices.Contains(req.Message.Values, "capacity") {
-			if user.Coins < c.Game.Capacity.Cost {
-				return slash.ReplyEphemeral("you do not have enough coins"), nil
-			} else if user.Capacity >= c.Game.Capacity.Maximum {
-				return slash.ReplyEphemeral("you already have all %d upgrades", c.Game.Capacity.Maximum), nil
-			}
 
-			user.Coins -= c.Game.Capacity.Cost
-			user.Capacity++
-		} else if slices.Contains(req.Message.Values, "factor") {
-			if user.Coins < c.Game.Factor.Cost {
-				return slash.ReplyEphemeral("you do not have enough coins"), nil
-			} else if user.Factor >= c.Game.Factor.Upgrades {
-				return slash.ReplyEphemeral("you already have all %d upgrades", c.Game.Factor.Upgrades), nil
-			}
+		if len(req.Message.Values) != 1 {
+			return nil, fmt.Errorf("expected 1 message value, got %d", len(req.Message.Values))
+		}
 
-			user.Coins -= c.Game.Factor.Cost
-			user.Factor++
-		} else {
-			return nil, fmt.Errorf("unknown menu option")
+		upgrade := game.NewUpgrade(req.Message.Values[0])
+
+		err := c.Game.Buy(user, upgrade)
+		if errors.Is(err, game.ErrNoUpgrades) {
+			return slash.ReplyEphemeral("you already have all %s upgrades.", upgrade), nil
+		} else if errors.Is(err, game.ErrNotEnoughCoins) {
+			return slash.ReplyEphemeral("you do not have enough coins for %s upgrade.", upgrade), nil
+		} else if err != nil {
+			return nil, err
 		}
 
 		err = c.DB.UpdateUser(ctx, user)
@@ -72,7 +67,7 @@ func (c *Commands) Buy(ctx context.Context, req *slash.Request) (*discordgo.Inte
 									Value: "capacity",
 									Description: fmt.Sprintf(
 										"Carry more snowballs, %d coins (%d/%d)",
-										c.Game.Capacity.Cost, user.Capacity, c.Game.Capacity.Maximum,
+										c.Config.Capacity.Cost, user.Capacity, c.Config.Capacity.Maximum,
 									),
 									Emoji: &discordgo.ComponentEmoji{Name: "🛍️"},
 								},
@@ -81,7 +76,7 @@ func (c *Commands) Buy(ctx context.Context, req *slash.Request) (*discordgo.Inte
 									Value: "factor",
 									Description: fmt.Sprintf(
 										"Hit more targets, %d coins (%d/%d)",
-										c.Game.Factor.Cost, user.Factor, c.Game.Factor.Upgrades,
+										c.Config.Factor.Cost, user.Factor, c.Config.Factor.Upgrades,
 									),
 									Emoji: &discordgo.ComponentEmoji{Name: "📈"},
 								},

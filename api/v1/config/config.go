@@ -5,7 +5,6 @@ package configv1
 import (
 	"encoding/json/v2"
 	"fmt"
-	"math/rand/v2"
 	"os"
 )
 
@@ -188,24 +187,4 @@ type Messages struct {
 
 	// Miss is a random message to be displayed after a missed hit.
 	Miss []string `json:"miss,omitempty"`
-}
-
-// GetHit returns a random message from [Messages.Hit], or a default value if
-// none are configured.
-func (m Messages) GetHit(defaultMessage string) string {
-	if len(m.Hit) == 0 {
-		return defaultMessage
-	}
-
-	return m.Hit[rand.IntN(len(m.Hit))]
-}
-
-// GetMiss returns a random message from [Messages.Miss], or a default value if
-// none are configured.
-func (m Messages) GetMiss(defaultMessage string) string {
-	if len(m.Miss) == 0 {
-		return defaultMessage
-	}
-
-	return m.Miss[rand.IntN(len(m.Miss))]
 }
