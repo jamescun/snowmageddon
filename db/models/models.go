@@ -31,11 +31,14 @@ type User struct {
 	// Factor controls the hit factor of the random number generator.
 	Factor int `db:"factor"`
 
-	// Hit are the total number of hits this used has received.
+	// Hit are the total number of hits this user has received.
 	Hit int `db:"hit"`
 
 	// Hits are the total number of hits this user has successfully thrown.
 	Hits int `db:"hits"`
+
+	// Misses are the total number of missed throws from the user.
+	Misses int `db:"misses"`
 
 	// Coins are randomly allocated after hits to buy upgrades.
 	Coins int `db:"coins"`
@@ -94,7 +97,7 @@ func (u *User) NextCollect(cooldown time.Duration) time.Duration {
 // If the throw is a miss, zero is returned.
 //
 // It also decrements their remaining snowball count, and increments the coins
-// and hits count.
+// and hits count or increments the misses count.
 func (u *User) Throw(lower, upper, upgrades int) int {
 	u.Balls--
 	if u.Balls < 0 {
@@ -119,6 +122,7 @@ func (u *User) Throw(lower, upper, upgrades int) int {
 		return award
 	}
 
+	u.Misses++
 	return 0
 }
 

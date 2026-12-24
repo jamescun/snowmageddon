@@ -1,5 +1,6 @@
 **Profile for <@{{ .User.UserID }}>:**
 Snowballs/Capacity: **{{ .User.Balls }}/{{ .User.Capacity }}**
 Hit Factor: **{{ .User.Factor }}/{{ .Game.Factor.Upgrades }}**
-Kill/Death Ratio: **{{ .User.Hits }}/{{ .User.Hit }}**
+Kill/Death: **{{ .User.Hits }}/{{ .User.Hit }}**
+Hits/Misses: **{{ .User.Hits }}/{{ .User.Misses }}**
 Coins: **{{ .User.Coins }}**
