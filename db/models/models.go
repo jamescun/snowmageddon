@@ -65,3 +65,23 @@ func (u *User) Cooldown() time.Duration {
 
 	return time.Since(*u.CollectAt)
 }
+
+// HitRate returns the ratio of hits to misses expressed as a percentage, if
+// the user has not thrown yet, zero is returned.
+func (u *User) HitRate() float64 {
+	if u.Hits == 0 && u.Misses == 0 {
+		return 0
+	}
+
+	return float64(u.Hits) / (float64(u.Hits) + float64(u.Misses)) * 100
+}
+
+// KDR returns the ratio of hits to being hit (kill death ratio) expressed as a
+// percentage, if the user has not thrown yet, zero is returned.
+func (u *User) KDR() float64 {
+	if u.Hits == 0 && u.Hit == 0 {
+		return 0
+	}
+
+	return float64(u.Hits) / (float64(u.Hits) + float64(u.Hit)) * 100
+}
