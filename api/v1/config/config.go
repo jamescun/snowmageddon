@@ -66,6 +66,9 @@ type Game struct {
 	// Factor configures the randomness of hits between users.
 	Factor Factor `json:"factor"`
 
+	// Awards configures the coins awards to a user after a successful hit.
+	Awards Awards `json:"awards"`
+
 	// Messages optionally configures a random message to be displayed after a
 	// hit or a miss.
 	Messages Messages `json:"messages"`
@@ -84,6 +87,7 @@ func (g Game) WithDefaults() Game {
 
 	g.Capacity = g.Capacity.WithDefaults()
 	g.Factor = g.Factor.WithDefaults()
+	g.Awards = g.Awards.WithDefaults()
 
 	return g
 }
@@ -177,6 +181,35 @@ func (f Factor) WithDefaults() Factor {
 	}
 
 	return f
+}
+
+// Awards configures the coins awards to a user after a successful hit.
+type Awards struct {
+	// Maximum configures the maximum number of coins awarded randomly after a
+	// successful hit.
+	//
+	// If not set, 3 is the default.
+	Maximum int `json:"maximum,omitzero"`
+
+	// Critical configures the number of coins to award when a successful hit
+	// is randomly selected as critical.
+	//
+	// If not set, 10 is the default.
+	Critical int `json:"critical,omitzero"`
+}
+
+// WithDefaults returns [Awards] where zero values have their respective
+// default value set.
+func (a Awards) WithDefaults() Awards {
+	if a.Maximum == 0 {
+		a.Maximum = 3
+	}
+
+	if a.Critical == 0 {
+		a.Critical = 10
+	}
+
+	return a
 }
 
 // Messages optionally configures a random message to be displayed after a hit

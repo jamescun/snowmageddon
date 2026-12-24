@@ -18,6 +18,10 @@
       "cost": 20,
       "upgrades": 5
     },
+    "awards": {
+      "maximum": 3,
+      "critical": 10
+    },
     "messages": {
       "hit": [
         "got it right in the face! <a:snowman_laughing:1583215517370552340>",

@@ -23,6 +23,10 @@ configs:
             "cost": ${GAME_FACTOR_COST:-20},
             "upgrades": ${GAME_FACTOR_UPGRADES:-5}
           },
+          "awards": {
+            "maximum": ${GAME_AWARDS_MAXIMUM:-3},
+            "critical": ${GAME_AWARDS_CRITICAL:-10}
+          },
           "messages": {
             "hit": [
               "got it right in the face! <a:snowman_laughing:1583215517370552340>",

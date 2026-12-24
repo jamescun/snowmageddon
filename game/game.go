@@ -215,11 +215,11 @@ func (e *Engine) Throw(source, target *models.User) (*ThrowResult, error) {
 	if res.Hit {
 		res.Critical = e.rng(e.cfg.Crits) == (e.cfg.Crits - 1)
 		if res.Critical {
-			// award 10 coins for a critical hit.
-			res.Coins = 10
+			// award configured coins for a critical hit.
+			res.Coins = e.cfg.Awards.Critical
 		} else {
-			// award 1 - 3 coins for a normal hit.
-			res.Coins = e.rng(3) + 1
+			// award 1 - configured maximum coins for a normal hit.
+			res.Coins = e.rng(e.cfg.Awards.Maximum) + 1
 		}
 
 		// increment source user stats.
