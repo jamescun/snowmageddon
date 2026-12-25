@@ -22,8 +22,8 @@ func (c *Commands) Collect(ctx context.Context, req *slash.Request) (*discordgo.
 	err = c.Game.Collect(user)
 	if errors.Is(err, game.ErrCollectCooldown) {
 		return slash.ReplyEphemeral(
-			"Oh no! You need to wait another %.0f seconds to collect again!",
-			user.LastCollected().Seconds(),
+			"Oh no! You need to wait another %d seconds to collect again!",
+			user.GetCooldown(c.Config.Cooldown.Base, c.Config.Cooldown.Step)-int(user.LastCollected().Seconds()),
 		), nil
 	} else if err != nil {
 		return nil, err
