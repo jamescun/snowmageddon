@@ -19,11 +19,18 @@ func (c *Commands) Collect(ctx context.Context, req *slash.Request) (*discordgo.
 		return nil, err
 	}
 
-	err = c.Game.Collect(user)
+	res, err := c.Game.Collect(user)
 	if errors.Is(err, game.ErrCollectCooldown) {
+		if res.Balls != 0 {
+			return slash.ReplyEphemeral(
+				"You still have %d snowballs to throw!\n-# (next in %.0f seconds)",
+				res.Balls, res.Remaining.Seconds(),
+			), nil
+		}
+
 		return slash.ReplyEphemeral(
-			"Oh no! You need to wait another %d seconds to collect again!",
-			user.GetCooldown(c.Config.Cooldown.Base, c.Config.Cooldown.Step)-int(user.LastCollected().Seconds()),
+			"Oh no! You need to wait another %.0f seconds to collect again!",
+			res.Remaining.Seconds(),
 		), nil
 	} else if err != nil {
 		return nil, err
@@ -35,7 +42,7 @@ func (c *Commands) Collect(ctx context.Context, req *slash.Request) (*discordgo.
 	}
 
 	return slash.ReplyEphemeral(
-		"You now have %d snowballs (out of %d), throw them wisely!\n-# (next in %d seconds)",
-		user.Balls, user.Capacity, user.GetCooldown(c.Config.Cooldown.Base, c.Config.Cooldown.Step),
+		"You now have %d snowballs (out of %d), throw them wisely!\n-# (next in %.0f seconds)",
+		user.Balls, user.Capacity, res.Remaining.Seconds(),
 	), nil
 }

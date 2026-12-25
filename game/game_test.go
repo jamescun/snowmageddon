@@ -101,19 +101,63 @@ func TestEngine(t *testing.T) {
 			desc     string
 			user     *models.User
 			expected *models.User
+			result   *CollectResult
 			err      error
 		}{
-			{"Collect", &models.User{Capacity: 3}, &models.User{Balls: 3, Capacity: 3, CollectAt: new(now)}, nil},
-			{"Topup", &models.User{Balls: 1, Capacity: 3}, &models.User{Balls: 3, Capacity: 3, CollectAt: new(now)}, nil},
-			{"Capacity", &models.User{Balls: 3, Capacity: 3}, &models.User{Balls: 3, Capacity: 3, CollectAt: new(now)}, nil},
-			{"Cooldown", &models.User{Capacity: 3, CollectAt: new(now.Add(-15 * time.Second))}, &models.User{Capacity: 3, CollectAt: new(now.Add(-15 * time.Second))}, ErrCollectCooldown},
-			{"Cooldown/Elapsed", &models.User{Capacity: 3, CollectAt: new(now.Add(-60 * time.Second))}, &models.User{Balls: 1, Capacity: 3, CollectAt: new(now)}, nil},
-			{"Cooldown/Balls", &models.User{Balls: 1, Capacity: 3, CollectAt: new(now.Add(-15 * time.Second))}, &models.User{Balls: 1, Capacity: 3, CollectAt: new(now)}, nil},
+			{
+				"Collect",
+				&models.User{Capacity: 3},
+				&models.User{Balls: 3, Capacity: 3, CollectAt: new(now)},
+				&CollectResult{Balls: 3, Cooldown: 30 * time.Second, Remaining: 30 * time.Second},
+				nil,
+			},
+			{
+				"Topup",
+				&models.User{Balls: 1, Capacity: 3, CollectAt: new(now.Add(-60 * time.Second))},
+				&models.User{Balls: 3, Capacity: 3, CollectAt: new(now)},
+				&CollectResult{Balls: 3, Cooldown: 30 * time.Second, Remaining: 30 * time.Second},
+				nil,
+			},
+			{
+				"Capacity",
+				&models.User{Balls: 3, Capacity: 3, CollectAt: new(now.Add(-60 * time.Second))},
+				&models.User{Balls: 3, Capacity: 3, CollectAt: new(now.Add(-60 * time.Second))},
+				&CollectResult{Balls: 3, Cooldown: 30 * time.Second},
+				nil,
+			},
+			{
+				"Cooldown",
+				&models.User{Capacity: 3, CollectAt: new(now.Add(-10 * time.Second))},
+				&models.User{Capacity: 3, CollectAt: new(now.Add(-10 * time.Second))},
+				&CollectResult{Cooldown: 30 * time.Second, Remaining: 20 * time.Second},
+				ErrCollectCooldown,
+			},
+			{
+				"Cooldown/Capacity",
+				&models.User{Balls: 3, Capacity: 3, CollectAt: new(now.Add(-10 * time.Second))},
+				&models.User{Balls: 3, Capacity: 3, CollectAt: new(now.Add(-10 * time.Second))},
+				&CollectResult{Balls: 3, Cooldown: 30 * time.Second, Remaining: 20 * time.Second},
+				ErrCollectCooldown,
+			},
+			{
+				"Cooldown/Elapsed",
+				&models.User{Capacity: 3, CollectAt: new(now.Add(-60 * time.Second))},
+				&models.User{Balls: 1, Capacity: 3, CollectAt: new(now)},
+				&CollectResult{Balls: 1, Cooldown: 30 * time.Second, Remaining: 30 * time.Second},
+				nil,
+			},
+			{
+				"Cooldown/Balls",
+				&models.User{Balls: 1, Capacity: 3, CollectAt: new(now.Add(-10 * time.Second))},
+				&models.User{Balls: 1, Capacity: 3, CollectAt: new(now.Add(-10 * time.Second))},
+				&CollectResult{Balls: 1, Cooldown: 30 * time.Second, Remaining: 20 * time.Second},
+				ErrCollectCooldown,
+			},
 		}
 
 		for _, test := range tests {
 			t.Run(test.desc, func(t *testing.T) {
-				err := eng.Collect(test.user)
+				res, err := eng.Collect(test.user)
 				if test.err == nil {
 					if err != nil {
 						t.Fatal("unexpected error:", err)
@@ -126,6 +170,10 @@ func TestEngine(t *testing.T) {
 					if !errors.Is(err, test.err) {
 						t.Errorf("expected error:\n%v\ngot:\n%v", test.err, err)
 					}
+				}
+
+				if !cmp.Equal(test.result, res) {
+					t.Error(cmp.Diff(test.result, res))
 				}
 			})
 		}

@@ -85,13 +85,3 @@ func (u *User) KDR() float64 {
 func (u *User) GetCooldown(base, step int) int {
 	return base - (step * u.Cooldown)
 }
-
-// LastCollected returns the duration of time since the last snowball
-// collection, or zero if the user has not collected.
-func (u *User) LastCollected() time.Duration {
-	if u.CollectAt == nil {
-		return 0
-	}
-
-	return time.Since(*u.CollectAt)
-}

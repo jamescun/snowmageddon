@@ -139,6 +139,20 @@ func (e *Engine) Buy(user *models.User, upgrade Upgrade) error {
 	return nil
 }
 
+// CollectResult contains the result of a user collecting more snowballs.
+type CollectResult struct {
+	// Balls is the number of snowballs collected, if any.
+	Balls int
+
+	// Cooldown is the total cooldown period for this user based on game and
+	// their current configuration.
+	Cooldown time.Duration
+
+	// Remaining is the remaining period of the cooldown before the user can
+	// collect again.
+	Remaining time.Duration
+}
+
 // Collect is called to collect more snowballs for a user, up to their
 // configured capacity. If the user already has snowballs, but is outside their
 // cooldown period and has capacity, the existing count will be incremented.
@@ -147,35 +161,30 @@ func (e *Engine) Buy(user *models.User, upgrade Upgrade) error {
 // updated collection timestamp, if applicable.
 //
 // If the user is still in their cooldown period, [ErrCollectCooldown] is
-// returned.
-func (e *Engine) Collect(user *models.User) error {
+// returned along with [CollectResult] with the remaining cooldown.
+func (e *Engine) Collect(user *models.User) (*CollectResult, error) {
+	res := &CollectResult{
+		Balls:    user.Balls,
+		Cooldown: time.Duration(e.cfg.Cooldown.Base-(e.cfg.Cooldown.Step*user.Cooldown)) * time.Second,
+	}
+
+	// calculate remaining time if user has collected before and if below their
+	// configured cooldown time.
+	if user.CollectAt != nil {
+		since := e.now().Sub(*user.CollectAt)
+		if since < res.Cooldown {
+			res.Remaining = res.Cooldown - since
+		}
+	}
+
+	if res.Remaining != 0 {
+		// user is still within their cooldown period.
+		return res, ErrCollectCooldown
+	}
+
 	if user.Balls == user.Capacity {
 		// user already has all the snowballs they can collect.
-		return nil
-	}
-
-	// calculate cooldown duration remaining, if any.
-	var remaining time.Duration
-	if user.CollectAt != nil {
-		// calculate cooldown from base minus purchases upgrade steps.
-		cooldown := user.GetCooldown(e.cfg.Cooldown.Base, e.cfg.Cooldown.Step)
-
-		if cooldown > 0 {
-			// ensure cooldown is never negative after a configuration change.
-			elapsed := user.CollectAt.Add(time.Duration(cooldown) * time.Second)
-			remaining = elapsed.Sub(e.now())
-		}
-	}
-
-	if remaining > 0 {
-		// user is still within their cooldown period.
-
-		if user.Balls != 0 {
-			// user still has balls to throw, silently ignore.
-			return nil
-		}
-
-		return ErrCollectCooldown
+		return res, nil
 	}
 
 	// collect 1 - capacity to increment count.
@@ -189,7 +198,10 @@ func (e *Engine) Collect(user *models.User) error {
 
 	user.CollectAt = new(e.now())
 
-	return nil
+	res.Balls = user.Balls
+	res.Remaining = res.Cooldown
+
+	return res, nil
 }
 
 // ThrowResult contains the hit or miss resulting from a user throw request.
