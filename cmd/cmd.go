@@ -108,22 +108,7 @@ func (c *Commands) getUser(ctx context.Context, req *slash.Request) (*models.Use
 	return user, nil
 }
 
-// add returns the total of all numbers passed to it.
-func add(values ...any) (result int64) {
-	for _, value := range values {
-		switch value := value.(type) {
-		case int8:
-			result += int64(value)
-		case int16:
-			result += int64(value)
-		case int32:
-			result += int64(value)
-		case int:
-			result += int64(value)
-		case int64:
-			result += value
-		}
-	}
-
-	return
+// add returns the combines value of a and b.
+func add(a, b int) int {
+	return a + b
 }

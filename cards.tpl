@@ -1,4 +1,5 @@
-{{ define "leaderboard" }}### Most Hit :joy:
+{{ define "leaderboard" }}## Server Leaderboard
+### Most Hit :joy:
 
 {{ range .Hit -}}
 <@{{ .UserID }}> - **{{ .Hit }}**
@@ -10,9 +11,7 @@
 {{ end }}
 {{ end }}
 
-{{ define "profile" }}## Server Leaderboard
-
-### Profile for <@{{ .User.UserID }}>:
+{{ define "profile" }}### Profile for <@{{ .User.UserID }}>:
 
 {{ .Theme.Item.Get "snowballs" | title }}/Capacity: **{{ .User.Balls }}/{{ add .Config.Capacity.GetBase .User.Capacity }}**
 Hit Factor: **{{ .User.Factor }}/{{ .Config.Factor.GetUpgrades }}**
