@@ -340,11 +340,12 @@ func (e *Engine) modifier(user *models.User) string {
 		return e.theme.Messages.Modifier[0]
 
 	default:
-		unit := len(e.theme.Messages.Modifier) / 100
-		base := unit * e.cfg.Modifier.GetBase()
-		step := (unit * (100 - e.cfg.Modifier.GetBase())) / e.cfg.Modifier.GetUpgrades()
+		unit := float64(len(e.theme.Messages.Modifier)) / 100
+		base := unit * float64(e.cfg.Modifier.GetBase())
+		step := (unit * (100 - float64(e.cfg.Modifier.GetBase()))) / float64(e.cfg.Modifier.GetUpgrades())
 
-		limit := base + (step * user.Modifier)
+		// ensure limit does not exceed modifiers due to rounding errors.
+		limit := min(int(base+(step*float64(user.Modifier))), len(e.theme.Messages.Modifier))
 
 		return randomString(e.rng, e.theme.Messages.Modifier[:limit], "threw")
 	}
