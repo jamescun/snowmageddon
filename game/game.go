@@ -32,18 +32,20 @@ var (
 
 // Engine implements the game engine logic for Snowmageddon.
 type Engine struct {
-	cfg configv1.Game
-	now func() time.Time // pluggable timestamp for testing.
-	rng func(int) int    // pluggable rng for testing.
+	cfg   configv1.Game
+	theme configv1.Theme
+	now   func() time.Time // pluggable timestamp for testing.
+	rng   func(int) int    // pluggable rng for testing.
 }
 
 // New initializes a new game [Engine] for Snowmaggeddon based on the given
 // configuration.
-func New(cfg configv1.Game) *Engine {
+func New(cfg configv1.Game, theme configv1.Theme) *Engine {
 	return &Engine{
-		cfg: cfg,
-		now: time.Now,
-		rng: rand.IntN,
+		cfg:   cfg,
+		theme: theme,
+		now:   time.Now,
+		rng:   rand.IntN,
 	}
 }
 
@@ -212,6 +214,9 @@ type ThrowResult struct {
 	// Target is the target user of the trow.
 	Target *models.User
 
+	// Item are the configured text variants of the item being thrown.
+	Item configv1.Text
+
 	// Hit is true if the throw was successful.
 	Hit bool
 
@@ -244,6 +249,7 @@ func (e *Engine) Throw(source, target *models.User) (*ThrowResult, error) {
 	res := &ThrowResult{
 		Source: source,
 		Target: target,
+		Item:   e.theme.Item,
 		Hit:    e.hit(source),
 	}
 
@@ -265,13 +271,13 @@ func (e *Engine) Throw(source, target *models.User) (*ThrowResult, error) {
 		target.Hit++
 
 		// set random hit message, or default if not configured.
-		res.Message = randomString(e.rng, e.cfg.Messages.Hit, "got it right in the face!")
+		res.Message = randomString(e.rng, e.theme.Messages.Hit, "got it right in the face!")
 	} else {
 		// increment source user stats.
 		source.Misses++
 
 		// set random miss message, or default if not configured.
-		res.Message = randomString(e.rng, e.cfg.Messages.Miss, "dodged it, better luck next time!")
+		res.Message = randomString(e.rng, e.theme.Messages.Miss, "dodged it, better luck next time!")
 	}
 
 	return res, nil

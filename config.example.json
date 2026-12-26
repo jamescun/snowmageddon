@@ -25,6 +25,14 @@
     "awards": {
       "maximum": 3,
       "critical": 10
+    }
+  },
+  "theme": {
+    "item": {
+      "text": "snowballs",
+      "none": "snowballs",
+      "single": "snowball",
+      "plural": "snowballs"
     },
     "messages": {
       "hit": [

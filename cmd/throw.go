@@ -21,7 +21,7 @@ func (c *Commands) Throw(ctx context.Context, req *slash.Request) (*discordgo.In
 	}
 
 	if user.Balls == 0 {
-		return slash.Reply("Tough luck! You don't have any snowballs to throw!"), nil
+		return slash.Reply("Tough luck! You don't have any %s to throw!", c.Theme.Item.Get("snowballs")), nil
 	}
 
 	opt := req.Command.GetOption("target")
@@ -36,7 +36,7 @@ func (c *Commands) Throw(ctx context.Context, req *slash.Request) (*discordgo.In
 
 	// users cannot throw snowballs at themselves.
 	if user.UserID == target.ID {
-		return slash.ReplyEphemeral("Why would you throw a snowball at yourself?"), nil
+		return slash.ReplyEphemeral("Why would you throw a %s at yourself?", c.Theme.Item.Count(1, "snowball")), nil
 	}
 
 	targetUser := c.Game.UserDefaults(&models.User{
@@ -53,7 +53,7 @@ func (c *Commands) Throw(ctx context.Context, req *slash.Request) (*discordgo.In
 
 	result, err := c.Game.Throw(user, targetUser)
 	if errors.Is(err, game.ErrNotEnoughBalls) {
-		return slash.Reply("Tough luck! You don't have any snowballs to throw!"), nil
+		return slash.Reply("Tough luck! You don't have any %s to throw!", c.Theme.Item.Get("snowballs")), nil
 	} else if err != nil {
 		return nil, err
 	}

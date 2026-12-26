@@ -1,5 +1,5 @@
-**<@{{ .Source.UserID }}> threw a snowball...** <a:snowball_fight:1583216317794750575>
+**<@{{ .Source.UserID }}> threw a {{ .Item.Count 1 "snowball" }}...** <a:snowball_fight:1583216317794750575>
 
 and <@{{ .Target.UserID }}> {{ .Message }}
 
--# ({{ .Source.Balls }} snowballs remaining)
+-# ({{ .Source.Balls }} {{ .Item.Count .Source.Balls "snowballs" }} remaining)

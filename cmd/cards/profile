@@ -1,6 +1,6 @@
 ### Profile for <@{{ .User.UserID }}>:
 
-Snowballs/Capacity: **{{ .User.Balls }}/{{ .User.Capacity }}**
+{{ .Theme.Item.Get "snowballs" | title }}/Capacity: **{{ .User.Balls }}/{{ .User.Capacity }}**
 Hit Factor: **{{ .User.Factor }}/{{ .Config.Factor.Upgrades }}**
 Kill/Death: **{{ .User.Hits }}/{{ .User.Hit }}** ({{ printf "%.2f" .User.KDR }}%)
 Hits/Misses: **{{ .User.Hits }}/{{ .User.Misses }}** ({{ printf "%.2f" .User.HitRate }}%)

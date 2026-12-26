@@ -44,6 +44,7 @@ func (c *Commands) Profile(ctx context.Context, req *slash.Request) (*discordgo.
 
 	return slash.ReplyCard(cards, "profile", struct {
 		Config configv1.Game
+		Theme  configv1.Theme
 		User   *models.User
-	}{c.Config, user}, 0x7289da)
+	}{c.Config, c.Theme, user}, 0x7289da)
 }

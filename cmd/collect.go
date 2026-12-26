@@ -23,8 +23,8 @@ func (c *Commands) Collect(ctx context.Context, req *slash.Request) (*discordgo.
 	if errors.Is(err, game.ErrCollectCooldown) {
 		if res.Balls != 0 {
 			return slash.ReplyEphemeral(
-				"You still have %d snowballs to throw!\n-# (next in %.0f seconds)",
-				res.Balls, res.Remaining.Seconds(),
+				"You still have %d %s to throw!\n-# (next in %.0f seconds)",
+				res.Balls, c.Theme.Item.Count(res.Balls, "snowballs"), res.Remaining.Seconds(),
 			), nil
 		}
 
@@ -42,7 +42,7 @@ func (c *Commands) Collect(ctx context.Context, req *slash.Request) (*discordgo.
 	}
 
 	return slash.ReplyEphemeral(
-		"You now have %d snowballs (out of %d), throw them wisely!\n-# (next in %.0f seconds)",
-		user.Balls, user.Capacity, res.Remaining.Seconds(),
+		"You now have %d %s (out of %d), throw them wisely!\n-# (next in %.0f seconds)",
+		user.Balls, c.Theme.Item.Count(res.Balls, "snowballs"), user.Capacity, res.Remaining.Seconds(),
 	), nil
 }

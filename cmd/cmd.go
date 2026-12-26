@@ -4,6 +4,8 @@ package cmd
 import (
 	"context"
 	"embed"
+	"fmt"
+	"strings"
 	"text/template"
 
 	"go.jamescun.com/snowmageddon/db"
@@ -19,7 +21,12 @@ import (
 var (
 	//go:embed cards
 	raw   embed.FS
-	cards = template.Must(template.New("").ParseFS(raw, "cards/*"))
+	cards = template.Must(template.New("").Funcs(template.FuncMap{
+		"lower": strings.ToLower,
+		"title": strings.Title,
+		"trim":  strings.TrimSpace,
+		"upper": strings.ToUpper,
+	}).ParseFS(raw, "cards/*"))
 )
 
 // Commands contains the configuration given to each slash command registered
@@ -29,6 +36,9 @@ type Commands struct {
 
 	// Config contains the gameplay configuration.
 	Config configv1.Game
+
+	// Theme contains the text for the configured game theme.
+	Theme configv1.Theme
 
 	// Game is the game engine logic for Snowmageddon.
 	Game *game.Engine
@@ -43,17 +53,17 @@ func (c *Commands) Register(srv *slash.Server) {
 
 	srv.Register(&discordgo.ApplicationCommand{
 		Name:        "collect",
-		Description: "collect snowballs to throw at your friends",
+		Description: fmt.Sprintf("collect %s to throw at your friends", c.Theme.Item.Get("snowballs")),
 	}, c.Collect)
 
 	srv.Register(&discordgo.ApplicationCommand{
 		Name:        "throw",
-		Description: "throw one of your snowballs at a friend",
+		Description: fmt.Sprintf("throw one of your %s at a friend", c.Theme.Item.Get("snowballs")),
 		Options: []*discordgo.ApplicationCommandOption{
 			{
 				Type:        discordgo.ApplicationCommandOptionUser,
 				Name:        "target",
-				Description: "who to throw the snowball at",
+				Description: fmt.Sprintf("who to throw the %s at", c.Theme.Item.Count(1, "snowball")),
 				Required:    true,
 			},
 		},
@@ -61,7 +71,7 @@ func (c *Commands) Register(srv *slash.Server) {
 
 	srv.Register(&discordgo.ApplicationCommand{
 		Name:        "profile",
-		Description: "get your or somebody elses snowball shenanigans",
+		Description: fmt.Sprintf("get your or somebody elses %s shenanigans", c.Theme.Item.Count(1, "snowball")),
 		Options: []*discordgo.ApplicationCommandOption{
 			{
 				Type:        discordgo.ApplicationCommandOptionUser,

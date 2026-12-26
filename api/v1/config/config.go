@@ -18,6 +18,10 @@ type Config struct {
 
 	// Game configures gameplay progression, such as cooldown and hit factor.
 	Game Game `json:"game"`
+
+	// Theme configures the text shown to users who interact with the bot,
+	// allowing for seasonal themes to be applied.
+	Theme Theme `json:"theme"`
 }
 
 // Read unmarshals a JSON [Config] file from the given path.
@@ -65,10 +69,6 @@ type Game struct {
 
 	// Awards configures the coins awards to a user after a successful hit.
 	Awards Awards `json:"awards"`
-
-	// Messages optionally configures a random message to be displayed after a
-	// hit or a miss.
-	Messages Messages `json:"messages"`
 }
 
 // WithDefaults returns [Game] where zero values have their respective default
@@ -247,14 +247,4 @@ func (a Awards) WithDefaults() Awards {
 	}
 
 	return a
-}
-
-// Messages optionally configures a random message to be displayed after a hit
-// or a miss.
-type Messages struct {
-	// Hit is a random message to be displayed after a successful hit.
-	Hit []string `json:"hit,omitempty"`
-
-	// Miss is a random message to be displayed after a missed hit.
-	Miss []string `json:"miss,omitempty"`
 }

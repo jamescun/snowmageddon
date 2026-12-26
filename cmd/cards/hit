@@ -1,7 +1,7 @@
-**<@{{ .Source.UserID }}> threw a snowball...** <a:snowball_fight:1583216317794750575>
+**<@{{ .Source.UserID }}> threw a {{ .Item.Count 1 "snowball" }}...** <a:snowball_fight:1583216317794750575>
 
 and <@{{ .Target.UserID }}> {{ .Message }}
 
 {{ if .Critical }}**CRITICAL HIT**
 {{ end -}}
--# **+{{ .Coins }}** :coin: ({{ .Source.Balls }} snowballs remaining)
+-# **+{{ .Coins }}** :coin: ({{ .Source.Balls }} {{ .Item.Count .Source.Balls "snowballs" }} remaining)

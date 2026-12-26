@@ -44,7 +44,8 @@ func run(ctx context.Context, log *slog.Logger) error {
 	app := &cmd.Commands{
 		DB:     pg,
 		Config: play,
-		Game:   game.New(play),
+		Theme:  cfg.Theme,
+		Game:   game.New(play, cfg.Theme),
 	}
 
 	srv, err := slash.New(ctx, log, cfg.Discord.AppID, cfg.Discord.Token)

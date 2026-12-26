@@ -30,6 +30,14 @@ configs:
           "awards": {
             "maximum": ${GAME_AWARDS_MAXIMUM:-3},
             "critical": ${GAME_AWARDS_CRITICAL:-10}
+          }
+        },
+        "theme": {
+          "item": {
+            "text": "snowballs",
+            "none": "snowballs",
+            "single": "snowball",
+            "plural": "snowballs"
           },
           "messages": {
             "hit": [
