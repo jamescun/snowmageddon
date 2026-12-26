@@ -254,7 +254,7 @@ func (e *Engine) Throw(source, target *models.User) (*ThrowResult, error) {
 	}
 
 	if res.Hit {
-		res.Critical = e.rng(e.cfg.GetCrits()) == (e.cfg.GetCrits() - 1)
+		res.Critical = e.rng(e.cfg.Factor.GetCritical()) == (e.cfg.Factor.GetCritical() - 1)
 		if res.Critical {
 			// award configured coins for a critical hit.
 			res.Coins = e.cfg.Awards.GetCritical()

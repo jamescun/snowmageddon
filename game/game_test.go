@@ -28,7 +28,6 @@ func TestEngine(t *testing.T) {
 				Step: 5,
 				Cost: 10,
 			},
-			Crits: 10,
 			Capacity: configv1.Capacity{
 				Base:    3,
 				Cost:    10,
@@ -39,6 +38,7 @@ func TestEngine(t *testing.T) {
 				Upper:    70,
 				Cost:     20,
 				Upgrades: 5,
+				Critical: 10,
 			},
 			Awards: configv1.Awards{
 				Maximum:  3,

@@ -10,7 +10,6 @@
       "step": 5,
       "cost": 10
     },
-    "crits": 10,
     "capacity": {
       "base": 3,
       "cost": 10,
@@ -20,7 +19,8 @@
       "lower": 30,
       "upper": 70,
       "cost": 20,
-      "upgrades": 5
+      "upgrades": 5,
+      "critical": 10
     },
     "awards": {
       "maximum": 3,

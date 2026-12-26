@@ -57,11 +57,6 @@ type Game struct {
 	// Cooldown configures the delay between snowball collections.
 	Cooldown Cooldown `json:"cooldown"`
 
-	// Crits configures the 1/n critical hit factor.
-	//
-	// If not set, 10 is the default.
-	Crits int `json:"crits,omitzero"`
-
 	// Capacity configures the initial and upgraded capacity for users.
 	Capacity Capacity `json:"capacity"`
 
@@ -70,16 +65,6 @@ type Game struct {
 
 	// Awards configures the coins awards to a user after a successful hit.
 	Awards Awards `json:"awards"`
-}
-
-// GetCrits returns the 1/n critical hit factor if configured, or the default
-// value.
-func (g Game) GetCrits() int {
-	if g.Crits == 0 {
-		return 10
-	}
-
-	return g.Crits
 }
 
 // Cooldown configures the delay between snowball collections.
@@ -215,6 +200,11 @@ type Factor struct {
 	//
 	// If not set, 5 is the default.
 	Upgrades int `json:"upgrades,omitzero"`
+
+	// Critical configures the 1/n critical hit factor.
+	//
+	// If not set, 10 is the default.
+	Critical int `json:"critical,omitempty"`
 }
 
 // GetLower returns the lower bound of the randomness used to calculate a hit
@@ -256,6 +246,16 @@ func (f Factor) GetUpgrades() int {
 	}
 
 	return f.Upgrades
+}
+
+// GetCritical returns the 1/n critical hit factor if configure, or the default
+// value.
+func (f Factor) GetCritical() int {
+	if f.Critical == 0 {
+		return 10
+	}
+
+	return f.Critical
 }
 
 // Awards configures the coins awards to a user after a successful hit.

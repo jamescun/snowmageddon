@@ -15,7 +15,6 @@ configs:
             "step": ${GAME_COOLDOWN_STEP:-5},
             "cost": ${GAME_COOLDOWN_COST:-10}
           },
-          "crits": ${GAME_CRITS:-10},
           "capacity": {
             "base": ${GAME_CAPACITY_BASE:-3},
             "cost": ${GAME_CAPACITY_COST:-10},
@@ -25,7 +24,8 @@ configs:
             "lower": ${GAME_FACTOR_LOWER:-30},
             "upper": ${GAME_FACTOR_UPPER:-70},
             "cost": ${GAME_FACTOR_COST:-20},
-            "upgrades": ${GAME_FACTOR_UPGRADES:-5}
+            "upgrades": ${GAME_FACTOR_UPGRADES:-5},
+            "critical": ${GAME_FACTOR_CRITICAL:-10}
           },
           "awards": {
             "maximum": ${GAME_AWARDS_MAXIMUM:-3},
