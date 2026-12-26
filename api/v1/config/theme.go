@@ -86,12 +86,15 @@ func (t Text) Count(count int, defaultValue string) string {
 	return defaultValue
 }
 
-// Messages optionally configures a random message to be displayed after a hit
-// or a miss.
+// Messages optionally configures a random message and modifier to be displayed
+// for a hit or a miss.
 type Messages struct {
 	// Hit is a random message to be displayed after a successful hit.
 	Hit []string `json:"hit,omitempty"`
 
 	// Miss is a random message to be displayed after a missed hit.
 	Miss []string `json:"miss,omitempty"`
+
+	// Modifier is a random adjective to apply to the throw.
+	Modifier []string `json:"modifier,omitempty"`
 }

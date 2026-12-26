@@ -21,7 +21,7 @@ Cooldown: **{{ .User.GetCooldown .Config.Cooldown.Base .Config.Cooldown.Step }}s
 **Coins: {{ .User.Coins }}** :coin:
 {{ end }}
 
-{{ define "throw" }}**<@{{ .Source.UserID }}> threw a {{ .Item.Count 1 "snowball" }}...** <a:snowball_fight:1583216317794750575>
+{{ define "throw" }}**<@{{ .Source.UserID }}> {{ .Modifier }} a {{ .Item.Count 1 "snowball" }}...** <a:snowball_fight:1583216317794750575>
 
 and <@{{ .Target.UserID }}> {{ .Message }}
 

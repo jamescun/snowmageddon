@@ -55,6 +55,9 @@ configs:
               "gets to keep playing, for now! <a:popcat_santa:1585369163583463574>",
               "was in the other direction, oops! <a:pepe_santa_no:1585369000127242401>",
               "must have a sixth sense for snowballs! <a:santa_birb:1586024486929567814>"
+            ],
+            "modifier": [
+              "threw", "lobbed", "yeeted", "chucked", "hurled"
             ]
           }
         }

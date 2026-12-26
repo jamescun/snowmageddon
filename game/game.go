@@ -226,6 +226,9 @@ type ThrowResult struct {
 	// Coins is the number of coins awarded after a hit, if any.
 	Coins int
 
+	// Modifier is the randomly selected adjective to be applied for the throw.
+	Modifier string
+
 	// Message is the randomly selected message to display after the hit or
 	// miss, if configured.
 	Message string
@@ -247,10 +250,11 @@ func (e *Engine) Throw(source, target *models.User) (*ThrowResult, error) {
 	source.Balls--
 
 	res := &ThrowResult{
-		Source: source,
-		Target: target,
-		Item:   e.theme.Item,
-		Hit:    e.hit(source),
+		Source:   source,
+		Target:   target,
+		Item:     e.theme.Item,
+		Hit:      e.hit(source),
+		Modifier: randomString(e.rng, e.theme.Messages.Modifier, "threw"),
 	}
 
 	if res.Hit {
