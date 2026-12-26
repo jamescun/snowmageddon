@@ -51,7 +51,24 @@ func (c *Commands) Throw(ctx context.Context, req *slash.Request) (*discordgo.In
 		return nil, err
 	}
 
-	result, err := c.Game.Throw(user, targetUser)
+	// name of item being thrown when free throw is enabled.
+	item := ""
+
+	if c.Config.FreeThrow {
+		opt := req.Command.GetOption("item")
+		if opt == nil {
+			return slash.ReplyEphemeral("usage: /throw @user <item>"), nil
+		}
+
+		item = opt.StringValue()
+		if item == "" {
+			return slash.ReplyEphemeral("usage: /throw @user <item>"), nil
+		} else if len(item) > 32 {
+			return slash.ReplyEphemeral("item cannot exceed 32 characters"), nil
+		}
+	}
+
+	result, err := c.Game.Throw(user, targetUser, item)
 	if errors.Is(err, game.ErrNotEnoughBalls) {
 		return slash.Reply("Tough luck! You don't have any %s to throw!", c.Theme.Item.Get("snowballs")), nil
 	} else if err != nil {

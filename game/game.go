@@ -256,14 +256,15 @@ type ThrowResult struct {
 }
 
 // Throw is called to throw a snowball from the source user at the target user,
-// returning the result of the throw.
+// returning the result of the throw. Item may optionally be set when the game
+// is configured for free throw.
 //
 // The given source and target user models will have their snowball count, hit,
 // hits and misses updated respectively.
 //
 // If the user does not have enough snowballs to throw, [ErrNotEnoughBalls] is
 // returned.
-func (e *Engine) Throw(source, target *models.User) (*ThrowResult, error) {
+func (e *Engine) Throw(source, target *models.User, item string) (*ThrowResult, error) {
 	if source.Balls < 1 {
 		return nil, ErrNotEnoughBalls
 	}
@@ -276,6 +277,13 @@ func (e *Engine) Throw(source, target *models.User) (*ThrowResult, error) {
 		Item:     e.theme.Item,
 		Hit:      e.hit(source),
 		Modifier: e.modifier(source),
+	}
+
+	// configure the item being thrown when free throw is configured.
+	if item == "" {
+		res.Item = e.theme.Item
+	} else {
+		res.Item = configv1.Text{Text: item}
 	}
 
 	if res.Hit {

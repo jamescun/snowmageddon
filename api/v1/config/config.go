@@ -54,6 +54,10 @@ type Discord struct {
 
 // Game configures gameplay progression, such as cooldown and hit factor.
 type Game struct {
+	// FreeThrow enables the user to input their own item to be thrown,
+	// otherwise the configured theme item will be thrown.
+	FreeThrow bool `json:"freeThrow"`
+
 	// Cooldown configures the delay between snowball collections.
 	Cooldown Cooldown `json:"cooldown"`
 

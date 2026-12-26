@@ -278,7 +278,7 @@ func TestEngine(t *testing.T) {
 
 		for _, test := range tests {
 			t.Run(test.desc, func(t *testing.T) {
-				target, err := eng.Throw(test.source, test.target)
+				target, err := eng.Throw(test.source, test.target, "")
 				if test.err == nil {
 					if err != nil {
 						t.Fatal("unexpected error:", err)

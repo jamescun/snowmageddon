@@ -61,18 +61,39 @@ func (c *Commands) Register(srv *slash.Server) {
 		Description: fmt.Sprintf("collect %s to throw at your friends", c.Theme.Item.Get("snowballs")),
 	}, c.Collect)
 
-	srv.Register(&discordgo.ApplicationCommand{
-		Name:        "throw",
-		Description: fmt.Sprintf("throw one of your %s at a friend", c.Theme.Item.Get("snowballs")),
-		Options: []*discordgo.ApplicationCommandOption{
-			{
-				Type:        discordgo.ApplicationCommandOptionUser,
-				Name:        "target",
-				Description: fmt.Sprintf("who to throw the %s at", c.Theme.Item.Count(1, "snowball")),
-				Required:    true,
+	if c.Config.FreeThrow {
+		srv.Register(&discordgo.ApplicationCommand{
+			Name:        "throw",
+			Description: fmt.Sprintf("throw one of your %s at a friend", c.Theme.Item.Get("snowballs")),
+			Options: []*discordgo.ApplicationCommandOption{
+				{
+					Type:        discordgo.ApplicationCommandOptionUser,
+					Name:        "target",
+					Description: fmt.Sprintf("who to throw the %s at", c.Theme.Item.Count(1, "snowball")),
+					Required:    true,
+				},
+				{
+					Type:        discordgo.ApplicationCommandOptionString,
+					Name:        "item",
+					Description: "what would you like to throw?",
+					Required:    true,
+				},
 			},
-		},
-	}, c.Throw)
+		}, c.Throw)
+	} else {
+		srv.Register(&discordgo.ApplicationCommand{
+			Name:        "throw",
+			Description: fmt.Sprintf("throw one of your %s at a friend", c.Theme.Item.Get("snowballs")),
+			Options: []*discordgo.ApplicationCommandOption{
+				{
+					Type:        discordgo.ApplicationCommandOptionUser,
+					Name:        "target",
+					Description: fmt.Sprintf("who to throw the %s at", c.Theme.Item.Count(1, "snowball")),
+					Required:    true,
+				},
+			},
+		}, c.Throw)
+	}
 
 	srv.Register(&discordgo.ApplicationCommand{
 		Name:        "profile",
