@@ -27,11 +27,11 @@ func (c *Commands) Profile(ctx context.Context, req *slash.Request) (*discordgo.
 			return nil, fmt.Errorf("target option did not contain user")
 		}
 
-		targetUser := c.Game.UserDefaults(&models.User{
+		targetUser := &models.User{
 			GuildID:  req.Interaction.GuildID,
 			UserID:   target.ID,
 			UserName: target.GlobalName,
-		})
+		}
 
 		// ensure the target user exists if not already.
 		err = c.DB.CreateUser(ctx, targetUser)

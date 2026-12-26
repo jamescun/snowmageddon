@@ -175,6 +175,12 @@ func (c Capacity) GetMaximum() int {
 	return c.Maximum
 }
 
+// GetUpgrades returns the maximum number of upgrades the user can purchase,
+// based on the configured base and maximum.
+func (c Capacity) GetUpgrades() int {
+	return c.GetMaximum() - c.GetBase()
+}
+
 // Factor configures the randomness of hits between users.
 //
 // The hit factor is:

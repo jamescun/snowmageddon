@@ -41,6 +41,7 @@ type Commands struct {
 // after a hit/miss.
 func ParseCards(cards string) (*template.Template, error) {
 	return template.New("").Funcs(template.FuncMap{
+		"add":   add,
 		"lower": strings.ToLower,
 		"title": strings.Title,
 		"trim":  strings.TrimSpace,
@@ -92,11 +93,11 @@ func (c *Commands) Register(srv *slash.Server) {
 }
 
 func (c *Commands) getUser(ctx context.Context, req *slash.Request) (*models.User, error) {
-	user := c.Game.UserDefaults(&models.User{
+	user := &models.User{
 		GuildID:  req.Interaction.GuildID,
 		UserID:   req.User.ID,
 		UserName: req.User.GlobalName,
-	})
+	}
 
 	// will update the user model if they already exist.
 	err := c.DB.CreateUser(ctx, user)
@@ -105,4 +106,24 @@ func (c *Commands) getUser(ctx context.Context, req *slash.Request) (*models.Use
 	}
 
 	return user, nil
+}
+
+// add returns the total of all numbers passed to it.
+func add(values ...any) (result int64) {
+	for _, value := range values {
+		switch value := value.(type) {
+		case int8:
+			result += int64(value)
+		case int16:
+			result += int64(value)
+		case int32:
+			result += int64(value)
+		case int:
+			result += int64(value)
+		case int64:
+			result += value
+		}
+	}
+
+	return
 }

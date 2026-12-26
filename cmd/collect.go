@@ -43,6 +43,6 @@ func (c *Commands) Collect(ctx context.Context, req *slash.Request) (*discordgo.
 
 	return slash.ReplyEphemeral(
 		"You now have %d %s (out of %d), throw them wisely!\n-# (next in %.0f seconds)",
-		user.Balls, c.Theme.Item.Count(res.Balls, "snowballs"), user.Capacity, res.Remaining.Seconds(),
+		res.Balls, c.Theme.Item.Count(res.Balls, "snowballs"), res.Capacity, res.Remaining.Seconds(),
 	), nil
 }

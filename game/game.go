@@ -112,7 +112,7 @@ func (u Upgrade) String() string {
 func (e *Engine) Buy(user *models.User, upgrade Upgrade) error {
 	switch upgrade {
 	case Capacity:
-		if user.Capacity >= e.cfg.Capacity.GetMaximum() {
+		if user.Capacity >= e.cfg.Capacity.GetUpgrades() {
 			return ErrNoUpgrades
 		} else if user.Coins < e.cfg.Capacity.GetCost() {
 			return ErrNotEnoughCoins
@@ -163,6 +163,9 @@ type CollectResult struct {
 	// Balls is the number of snowballs collected, if any.
 	Balls int
 
+	// Capacity is the total number of snowballs a user can collect.
+	Capacity int
+
 	// Cooldown is the total cooldown period for this user based on game and
 	// their current configuration.
 	Cooldown time.Duration
@@ -184,6 +187,7 @@ type CollectResult struct {
 func (e *Engine) Collect(user *models.User) (*CollectResult, error) {
 	res := &CollectResult{
 		Balls:    user.Balls,
+		Capacity: e.cfg.Capacity.GetBase() + user.Capacity,
 		Cooldown: e.cfg.Cooldown.GetBase() - (e.cfg.Cooldown.GetStep() * time.Duration(user.Cooldown)),
 	}
 
@@ -201,24 +205,24 @@ func (e *Engine) Collect(user *models.User) (*CollectResult, error) {
 		return res, ErrCollectCooldown
 	}
 
-	if user.Balls == user.Capacity {
+	if res.Balls == res.Capacity {
 		// user already has all the snowballs they can collect.
 		return res, nil
 	}
 
 	// collect 1 - capacity to increment count.
-	collect := e.rng(user.Capacity) + 1
+	collect := e.rng(res.Capacity) + 1
 
-	user.Balls += collect
-	if user.Balls > user.Capacity {
+	res.Balls += collect
+	if res.Balls > res.Capacity {
 		// ensure snowball count doesn't exceed capacity.
-		user.Balls = user.Capacity
+		res.Balls = res.Capacity
 	}
 
-	user.CollectAt = new(e.now())
-
-	res.Balls = user.Balls
 	res.Remaining = res.Cooldown
+
+	user.Balls = res.Balls
+	user.CollectAt = new(e.now())
 
 	return res, nil
 }
@@ -302,17 +306,6 @@ func (e *Engine) Throw(source, target *models.User) (*ThrowResult, error) {
 	}
 
 	return res, nil
-}
-
-// UserDefaults applies the default configuration to a user model that is being
-// created based on the game configuration.
-func (e *Engine) UserDefaults(user *models.User) *models.User {
-	if e.cfg.Capacity.GetBase() > user.Capacity {
-		// apply default capacity to user if not set or base increased.
-		user.Capacity = e.cfg.Capacity.GetBase()
-	}
-
-	return user
 }
 
 // hit returns true if the attempted throw is a successful hit, based on the

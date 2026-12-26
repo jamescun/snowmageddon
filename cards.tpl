@@ -10,9 +10,11 @@
 {{ end }}
 {{ end }}
 
-{{ define "profile" }}### Profile for <@{{ .User.UserID }}>:
+{{ define "profile" }}## Server Leaderboard
 
-{{ .Theme.Item.Get "snowballs" | title }}/Capacity: **{{ .User.Balls }}/{{ .User.Capacity }}**
+### Profile for <@{{ .User.UserID }}>:
+
+{{ .Theme.Item.Get "snowballs" | title }}/Capacity: **{{ .User.Balls }}/{{ add .Config.Capacity.GetBase .User.Capacity }}**
 Hit Factor: **{{ .User.Factor }}/{{ .Config.Factor.GetUpgrades }}**
 Kill/Death: **{{ .User.Hits }}/{{ .User.Hit }}** ({{ printf "%.2f" .User.KDR }}%)
 Hits/Misses: **{{ .User.Hits }}/{{ .User.Misses }}** ({{ printf "%.2f" .User.HitRate }}%)

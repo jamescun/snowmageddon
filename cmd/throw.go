@@ -39,11 +39,11 @@ func (c *Commands) Throw(ctx context.Context, req *slash.Request) (*discordgo.In
 		return slash.ReplyEphemeral("Why would you throw a %s at yourself?", c.Theme.Item.Count(1, "snowball")), nil
 	}
 
-	targetUser := c.Game.UserDefaults(&models.User{
+	targetUser := &models.User{
 		GuildID:  req.Interaction.GuildID,
 		UserID:   target.ID,
 		UserName: target.GlobalName,
-	})
+	}
 
 	// ensure the target user exists if not already.
 	err = c.DB.CreateUser(ctx, targetUser)

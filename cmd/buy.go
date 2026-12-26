@@ -67,7 +67,8 @@ func (c *Commands) Buy(ctx context.Context, req *slash.Request) (*discordgo.Inte
 									Value: "capacity",
 									Description: fmt.Sprintf(
 										"Carry more %s, %d coins (%d/%d)", c.Theme.Item.Get("snowballs"),
-										c.Config.Capacity.GetCost(), user.Capacity, c.Config.Capacity.GetMaximum(),
+										c.Config.Capacity.GetCost(),
+										c.Config.Capacity.GetBase()+user.Capacity, c.Config.Capacity.GetUpgrades(),
 									),
 									Emoji: &discordgo.ComponentEmoji{Name: "🛍️"},
 								},
