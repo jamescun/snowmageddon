@@ -2,4 +2,10 @@
 
 and <@{{ .Target.UserID }}> {{ .Message }}
 
+{{ if .Hit -}}
+{{ if .Critical }}**CRITICAL HIT**
+{{ end -}}
+-# **+{{ .Coins }}** :coin: ({{ .Source.Balls }} {{ .Item.Count .Source.Balls "snowballs" }} remaining)
+{{ else -}}
 -# ({{ .Source.Balls }} {{ .Item.Count .Source.Balls "snowballs" }} remaining)
+{{ end -}}
