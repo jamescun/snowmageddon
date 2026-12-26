@@ -6,6 +6,7 @@ package main
 import (
 	"context"
 	_ "embed"
+	"flag"
 	"fmt"
 	"log/slog"
 	"os"
@@ -27,36 +28,44 @@ var commit = "dev"
 //go:embed cards.tpl
 var defaultCards string
 
-func run(ctx context.Context, log *slog.Logger) error {
-	if len(os.Args) != 2 {
-		return fmt.Errorf("usage: snowmageddon <path to config file>")
-	}
-
-	log.Info("starting snowmageddon", slog.String("build", commit))
-
-	cfg, err := configv1.Read(os.Args[1])
+func run(ctx context.Context, log *slog.Logger, configPath, cardsPath string) error {
+	cfg, err := configv1.Read(configPath)
 	if err != nil {
 		return err
 	}
-
-	cards, err := cmd.ParseCards(defaultCards)
-	if err != nil {
-		return fmt.Errorf("could not parse card templates: %w", err)
-	}
-
-	pg, err := db.New(ctx, cfg.DB)
-	if err != nil {
-		return err
-	}
-	defer pg.Close()
 
 	app := &cmd.Commands{
-		DB:     pg,
 		Config: cfg.Game,
 		Theme:  cfg.Theme,
 		Game:   game.New(cfg.Game, cfg.Theme),
-		Cards:  cards,
 	}
+
+	if cardsPath == "" {
+		// no cards templates configured, use default templates.
+		app.Cards, err = cmd.ParseCards(defaultCards)
+		if err != nil {
+			return fmt.Errorf("could not parse card templates: %w", err)
+		}
+	} else {
+		// compile user-defined card templates.
+		tpl, err := os.ReadFile(cardsPath)
+		if err != nil {
+			return fmt.Errorf("could not read cards template file: %w", err)
+		}
+
+		app.Cards, err = cmd.ParseCards(string(tpl))
+		if err != nil {
+			return fmt.Errorf("could not parse card templates: %w", err)
+		}
+	}
+
+	app.DB, err = db.New(ctx, cfg.DB)
+	if err != nil {
+		return err
+	}
+	defer app.DB.Close()
+
+	log.Info("starting snowmageddon", slog.String("build", commit))
 
 	srv, err := slash.New(ctx, log, cfg.Discord.AppID, cfg.Discord.Token)
 	if err != nil {
@@ -82,13 +91,20 @@ func run(ctx context.Context, log *slog.Logger) error {
 }
 
 func main() {
+	var (
+		configPath = flag.String("config", "config.json", "path to JSON configuration file")
+		cardsPath  = flag.String("cards", "", "path to card template file (optional)")
+	)
+
+	flag.Parse()
+
 	ctx := context.Background()
 
 	log := slog.New(slog.NewJSONHandler(os.Stdout, &slog.HandlerOptions{
 		Level: slog.LevelDebug,
 	}))
 
-	err := run(ctx, log)
+	err := run(ctx, log, *configPath, *cardsPath)
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "error: %s\n", err)
 		os.Exit(1)

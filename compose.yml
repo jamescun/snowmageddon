@@ -73,7 +73,7 @@ services:
     depends_on:
       migrate:
         condition: "service_completed_successfully"
-    command: [ "/config.json" ]
+    command: [ "--config", "/config.json" ]
     networks:
     - "snowmageddon"
 
