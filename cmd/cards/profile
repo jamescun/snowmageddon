@@ -1,7 +1,7 @@
 ### Profile for <@{{ .User.UserID }}>:
 
 {{ .Theme.Item.Get "snowballs" | title }}/Capacity: **{{ .User.Balls }}/{{ .User.Capacity }}**
-Hit Factor: **{{ .User.Factor }}/{{ .Config.Factor.Upgrades }}**
+Hit Factor: **{{ .User.Factor }}/{{ .Config.Factor.GetUpgrades }}**
 Kill/Death: **{{ .User.Hits }}/{{ .User.Hit }}** ({{ printf "%.2f" .User.KDR }}%)
 Hits/Misses: **{{ .User.Hits }}/{{ .User.Misses }}** ({{ printf "%.2f" .User.HitRate }}%)
 Cooldown: **{{ .User.GetCooldown .Config.Cooldown.Base .Config.Cooldown.Step }}s**

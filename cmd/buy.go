@@ -67,7 +67,7 @@ func (c *Commands) Buy(ctx context.Context, req *slash.Request) (*discordgo.Inte
 									Value: "capacity",
 									Description: fmt.Sprintf(
 										"Carry more %s, %d coins (%d/%d)", c.Theme.Item.Get("snowballs"),
-										c.Config.Capacity.Cost, user.Capacity, c.Config.Capacity.Maximum,
+										c.Config.Capacity.GetCost(), user.Capacity, c.Config.Capacity.GetMaximum(),
 									),
 									Emoji: &discordgo.ComponentEmoji{Name: "🛍️"},
 								},
@@ -76,16 +76,16 @@ func (c *Commands) Buy(ctx context.Context, req *slash.Request) (*discordgo.Inte
 									Value: "factor",
 									Description: fmt.Sprintf(
 										"Hit more targets, %d coins (%d/%d)",
-										c.Config.Factor.Cost, user.Factor, c.Config.Factor.Upgrades,
+										c.Config.Factor.GetCost(), user.Factor, c.Config.Factor.GetUpgrades(),
 									),
 									Emoji: &discordgo.ComponentEmoji{Name: "📈"},
 								},
 								{
-									Label: fmt.Sprintf("Decreased Cooldown (%d seconds)", c.Config.Cooldown.Step),
+									Label: fmt.Sprintf("Decreased Cooldown (%.0f seconds)", c.Config.Cooldown.GetStep().Seconds()),
 									Value: "cooldown",
 									Description: fmt.Sprintf(
 										"Less time between collections, %d coins, (%d/%d)",
-										c.Config.Cooldown.Cost, user.Cooldown, c.Config.Cooldown.Upgrades(),
+										c.Config.Cooldown.GetCost(), user.Cooldown, c.Config.Cooldown.GetUpgrades(),
 									),
 									Emoji: &discordgo.ComponentEmoji{Name: "⏱️"},
 								},

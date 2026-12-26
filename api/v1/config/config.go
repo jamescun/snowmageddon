@@ -6,6 +6,7 @@ import (
 	"encoding/json/v2"
 	"fmt"
 	"os"
+	"time"
 )
 
 // Config is the outermost configuration structure used by the bot.
@@ -71,19 +72,14 @@ type Game struct {
 	Awards Awards `json:"awards"`
 }
 
-// WithDefaults returns [Game] where zero values have their respective default
-// value set.
-func (g Game) WithDefaults() Game {
+// GetCrits returns the 1/n critical hit factor if configured, or the default
+// value.
+func (g Game) GetCrits() int {
 	if g.Crits == 0 {
-		g.Crits = 10
+		return 10
 	}
 
-	g.Cooldown = g.Cooldown.WithDefaults()
-	g.Capacity = g.Capacity.WithDefaults()
-	g.Factor = g.Factor.WithDefaults()
-	g.Awards = g.Awards.WithDefaults()
-
-	return g
+	return g.Crits
 }
 
 // Cooldown configures the delay between snowball collections.
@@ -105,27 +101,38 @@ type Cooldown struct {
 	Cost int `json:"cost,omitzero"`
 }
 
-// WithDefaults returns [Cooldown] where zero values have their respective
-// default value set.
-func (c Cooldown) WithDefaults() Cooldown {
+// GetBase returns the base cooldown if configured, or the default value.
+func (c Cooldown) GetBase() time.Duration {
 	if c.Base == 0 {
-		c.Base = 30
+		return 30 * time.Second
 	}
 
-	if c.Step == 0 {
-		c.Step = 5
-	}
-
-	if c.Cost == 0 {
-		c.Cost = 10
-	}
-
-	return c
+	return time.Duration(c.Base) * time.Second
 }
 
-// Upgrades returns the number of possible cooldown upgrades based on the
+// GetStep returns the decrement each upgrade purchases if configured, or the
+// default value.
+func (c Cooldown) GetStep() time.Duration {
+	if c.Step == 0 {
+		return 5 * time.Second
+	}
+
+	return time.Duration(c.Step) * time.Second
+}
+
+// GetCost returns how many coins are required to purchase a decreased cooldown
+// if configured, or the default value.
+func (c Cooldown) GetCost() int {
+	if c.Cost == 0 {
+		return 10
+	}
+
+	return c.Cost
+}
+
+// GetUpgrades returns the number of possible cooldown upgrades based on the
 // configured base and step.
-func (c Cooldown) Upgrades() int {
+func (c Cooldown) GetUpgrades() int {
 	return c.Base / c.Step
 }
 
@@ -149,22 +156,34 @@ type Capacity struct {
 	Maximum int `json:"maximum,omitzero"`
 }
 
-// WithDefaults returns [Capacity] where zero values have their respective
-// default value set.
-func (c Capacity) WithDefaults() Capacity {
+// GetBase returns the capacity that all users start with if configured, or the
+// default value.
+func (c Capacity) GetBase() int {
 	if c.Base == 0 {
-		c.Base = 3
+		return 3
 	}
 
+	return c.Base
+}
+
+// GetCost returns how many coins are required to purchase an upgraded capacity
+// if configured, or the default value.
+func (c Capacity) GetCost() int {
 	if c.Cost == 0 {
-		c.Cost = 10
+		return 10
 	}
 
+	return c.Cost
+}
+
+// GetMaximum returns the maximum capacity a user can upgrade to if configured,
+// or the default value.
+func (c Capacity) GetMaximum() int {
 	if c.Maximum == 0 {
-		c.Maximum = 8
+		return 8
 	}
 
-	return c
+	return c.Maximum
 }
 
 // Factor configures the randomness of hits between users.
@@ -198,26 +217,45 @@ type Factor struct {
 	Upgrades int `json:"upgrades,omitzero"`
 }
 
-// WithDefaults returns [Factor] where zero values have their respective
-// default value set.
-func (f Factor) WithDefaults() Factor {
+// GetLower returns the lower bound of the randomness used to calculate a hit
+// if configured, or the default value.
+func (f Factor) GetLower() int {
 	if f.Lower == 0 {
-		f.Lower = 30
+		return 30
 	}
 
+	return f.Lower
+}
+
+// GetUpper returns the upper bound of the randomness used to calculate a hit
+// when the user has purchased an upgraded factor if configured, or the default
+// value.
+func (f Factor) GetUpper() int {
 	if f.Upper == 0 {
-		f.Upper = 70
+		return 70
 	}
 
-	if f.Cost == 0 {
-		f.Cost = 20
+	return f.Upper
+}
+
+// GetCost returns how many coins are required to purchase an upgraded factor
+// if configured, or the default value.
+func (f Factor) GetCost() int {
+	if f.Cost != 0 {
+		return 20
 	}
 
+	return f.Cost
+}
+
+// GetUpgrades returns the maximum number of upgrades a user can purchase with
+// their coins if configured, or the default value.
+func (f Factor) GetUpgrades() int {
 	if f.Upgrades == 0 {
-		f.Upgrades = 5
+		return 5
 	}
 
-	return f
+	return f.Upgrades
 }
 
 // Awards configures the coins awards to a user after a successful hit.
@@ -235,16 +273,22 @@ type Awards struct {
 	Critical int `json:"critical,omitzero"`
 }
 
-// WithDefaults returns [Awards] where zero values have their respective
-// default value set.
-func (a Awards) WithDefaults() Awards {
+// GetMaximum returns the maximum number of coins awarded randomly after a
+// successful hit if configured, or the default value.
+func (a Awards) GetMaximum() int {
 	if a.Maximum == 0 {
-		a.Maximum = 3
+		return 3
 	}
 
+	return a.Maximum
+}
+
+// GetCritical returns the number of coins to award when a successful hit is
+// randomly selected as critical if configured, or the default value.
+func (a Awards) GetCritical() int {
 	if a.Critical == 0 {
-		a.Critical = 10
+		return 10
 	}
 
-	return a
+	return a.Critical
 }

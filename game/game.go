@@ -105,34 +105,34 @@ func (u Upgrade) String() string {
 func (e *Engine) Buy(user *models.User, upgrade Upgrade) error {
 	switch upgrade {
 	case Capacity:
-		if user.Capacity >= e.cfg.Capacity.Maximum {
+		if user.Capacity >= e.cfg.Capacity.GetMaximum() {
 			return ErrNoUpgrades
-		} else if user.Coins < e.cfg.Capacity.Cost {
+		} else if user.Coins < e.cfg.Capacity.GetCost() {
 			return ErrNotEnoughCoins
 		}
 
 		user.Capacity++
-		user.Coins -= e.cfg.Capacity.Cost
+		user.Coins -= e.cfg.Capacity.GetCost()
 
 	case Factor:
-		if user.Factor >= e.cfg.Factor.Upgrades {
+		if user.Factor >= e.cfg.Factor.GetUpgrades() {
 			return ErrNoUpgrades
-		} else if user.Coins < e.cfg.Factor.Cost {
+		} else if user.Coins < e.cfg.Factor.GetCost() {
 			return ErrNotEnoughCoins
 		}
 
 		user.Factor++
-		user.Coins -= e.cfg.Factor.Cost
+		user.Coins -= e.cfg.Factor.GetCost()
 
 	case Cooldown:
-		if user.Cooldown >= e.cfg.Cooldown.Upgrades() {
+		if user.Cooldown >= e.cfg.Cooldown.GetUpgrades() {
 			return ErrNoUpgrades
-		} else if user.Coins < e.cfg.Cooldown.Cost {
+		} else if user.Coins < e.cfg.Cooldown.GetCost() {
 			return ErrNotEnoughCoins
 		}
 
 		user.Cooldown++
-		user.Coins -= e.cfg.Cooldown.Cost
+		user.Coins -= e.cfg.Cooldown.GetCost()
 
 	default:
 		return fmt.Errorf("unknown upgrade %s (%d)", upgrade, upgrade)
@@ -167,7 +167,7 @@ type CollectResult struct {
 func (e *Engine) Collect(user *models.User) (*CollectResult, error) {
 	res := &CollectResult{
 		Balls:    user.Balls,
-		Cooldown: time.Duration(e.cfg.Cooldown.Base-(e.cfg.Cooldown.Step*user.Cooldown)) * time.Second,
+		Cooldown: e.cfg.Cooldown.GetBase() - (e.cfg.Cooldown.GetStep() * time.Duration(user.Cooldown)),
 	}
 
 	// calculate remaining time if user has collected before and if below their
@@ -254,13 +254,13 @@ func (e *Engine) Throw(source, target *models.User) (*ThrowResult, error) {
 	}
 
 	if res.Hit {
-		res.Critical = e.rng(e.cfg.Crits) == (e.cfg.Crits - 1)
+		res.Critical = e.rng(e.cfg.GetCrits()) == (e.cfg.GetCrits() - 1)
 		if res.Critical {
 			// award configured coins for a critical hit.
-			res.Coins = e.cfg.Awards.Critical
+			res.Coins = e.cfg.Awards.GetCritical()
 		} else {
 			// award 1 - configured maximum coins for a normal hit.
-			res.Coins = e.rng(e.cfg.Awards.Maximum) + 1
+			res.Coins = e.rng(e.cfg.Awards.GetMaximum()) + 1
 		}
 
 		// increment source user stats.
@@ -286,9 +286,9 @@ func (e *Engine) Throw(source, target *models.User) (*ThrowResult, error) {
 // UserDefaults applies the default configuration to a user model that is being
 // created based on the game configuration.
 func (e *Engine) UserDefaults(user *models.User) *models.User {
-	if e.cfg.Capacity.Base > user.Capacity {
+	if e.cfg.Capacity.GetBase() > user.Capacity {
 		// apply default capacity to user if not set or base increased.
-		user.Capacity = e.cfg.Capacity.Base
+		user.Capacity = e.cfg.Capacity.GetBase()
 	}
 
 	return user
@@ -298,10 +298,10 @@ func (e *Engine) UserDefaults(user *models.User) *models.User {
 // game and users current configuration.
 func (e *Engine) hit(user *models.User) bool {
 	// upgradable increment above lower bound, up to upper bound.
-	factor := (e.cfg.Factor.Upper - e.cfg.Factor.Lower) / e.cfg.Factor.Upgrades
+	factor := (e.cfg.Factor.GetUpper() - e.cfg.Factor.GetLower()) / e.cfg.Factor.GetUpgrades()
 
 	// lower bound plus upgraded hit factor to compare to random number.
-	target := e.cfg.Factor.Lower + (factor * user.Factor)
+	target := e.cfg.Factor.GetLower() + (factor * user.Factor)
 
 	n := e.rng(100)
 

@@ -39,13 +39,11 @@ func run(ctx context.Context, log *slog.Logger) error {
 	}
 	defer pg.Close()
 
-	play := cfg.Game.WithDefaults()
-
 	app := &cmd.Commands{
 		DB:     pg,
-		Config: play,
+		Config: cfg.Game,
 		Theme:  cfg.Theme,
-		Game:   game.New(play, cfg.Theme),
+		Game:   game.New(cfg.Game, cfg.Theme),
 	}
 
 	srv, err := slash.New(ctx, log, cfg.Discord.AppID, cfg.Discord.Token)
