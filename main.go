@@ -5,6 +5,7 @@ package main
 
 import (
 	"context"
+	_ "embed"
 	"fmt"
 	"log/slog"
 	"os"
@@ -21,6 +22,11 @@ import (
 // commit will be injected at build using linker flags.
 var commit = "dev"
 
+// defaultCards are the card templates used when not configured by user.
+//
+//go:embed cards.tpl
+var defaultCards string
+
 func run(ctx context.Context, log *slog.Logger) error {
 	if len(os.Args) != 2 {
 		return fmt.Errorf("usage: snowmageddon <path to config file>")
@@ -31,6 +37,11 @@ func run(ctx context.Context, log *slog.Logger) error {
 	cfg, err := configv1.Read(os.Args[1])
 	if err != nil {
 		return err
+	}
+
+	cards, err := cmd.ParseCards(defaultCards)
+	if err != nil {
+		return fmt.Errorf("could not parse card templates: %w", err)
 	}
 
 	pg, err := db.New(ctx, cfg.DB)
@@ -44,6 +55,7 @@ func run(ctx context.Context, log *slog.Logger) error {
 		Config: cfg.Game,
 		Theme:  cfg.Theme,
 		Game:   game.New(cfg.Game, cfg.Theme),
+		Cards:  cards,
 	}
 
 	srv, err := slash.New(ctx, log, cfg.Discord.AppID, cfg.Discord.Token)

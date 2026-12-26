@@ -65,7 +65,7 @@ func (c *Commands) Throw(ctx context.Context, req *slash.Request) (*discordgo.In
 	}
 
 	if !result.Hit {
-		return slash.ReplyCard(cards, "throw", result, 0xED5555)
+		return slash.ReplyCard(c.Cards, "throw", result, 0xED5555)
 	}
 
 	// update target user statistics after throw.
@@ -74,5 +74,5 @@ func (c *Commands) Throw(ctx context.Context, req *slash.Request) (*discordgo.In
 		return nil, err
 	}
 
-	return slash.ReplyCard(cards, "throw", result, 0x34E718)
+	return slash.ReplyCard(c.Cards, "throw", result, 0x34E718)
 }

@@ -3,7 +3,6 @@ package cmd
 
 import (
 	"context"
-	"embed"
 	"fmt"
 	"strings"
 	"text/template"
@@ -16,17 +15,6 @@ import (
 	configv1 "go.jamescun.com/snowmageddon/api/v1/config"
 
 	"github.com/bwmarrin/discordgo"
-)
-
-var (
-	//go:embed cards
-	raw   embed.FS
-	cards = template.Must(template.New("").Funcs(template.FuncMap{
-		"lower": strings.ToLower,
-		"title": strings.Title,
-		"trim":  strings.TrimSpace,
-		"upper": strings.ToUpper,
-	}).ParseFS(raw, "cards/*"))
 )
 
 // Commands contains the configuration given to each slash command registered
@@ -42,6 +30,22 @@ type Commands struct {
 
 	// Game is the game engine logic for Snowmageddon.
 	Game *game.Engine
+
+	// Cards are the markdown-formatted templates used to generate the cards
+	// displayed to the user for the leaderboard, profile and after a hit/miss.
+	Cards *template.Template
+}
+
+// ParseCards parses a string containing the markdown-formatted templates used
+// to generate the card displayed to the user for the leaderboard, profile and
+// after a hit/miss.
+func ParseCards(cards string) (*template.Template, error) {
+	return template.New("").Funcs(template.FuncMap{
+		"lower": strings.ToLower,
+		"title": strings.Title,
+		"trim":  strings.TrimSpace,
+		"upper": strings.ToUpper,
+	}).Parse(cards)
 }
 
 // Register the slash commands with the Discord API.

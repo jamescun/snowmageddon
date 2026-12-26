@@ -22,7 +22,7 @@ func (c *Commands) Leaderboard(ctx context.Context, req *slash.Request) (*discor
 		return nil, err
 	}
 
-	return slash.ReplyCard(cards, "leaderboard", struct {
+	return slash.ReplyCard(c.Cards, "leaderboard", struct {
 		Hit  []models.User
 		Hits []models.User
 	}{hit, hits}, 0x7289da)
