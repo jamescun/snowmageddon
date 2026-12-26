@@ -27,6 +27,11 @@ configs:
             "upgrades": ${GAME_FACTOR_UPGRADES:-5},
             "critical": ${GAME_FACTOR_CRITICAL:-10}
           },
+          "modifier": {
+            "base": ${GAME_MODIFIER_BASE:-30},
+            "upgrades": ${GAME_MODIFIER_UPGRADES:-5},
+            "cost": ${GAME_MODIFIER_COST:-5}
+          },
           "awards": {
             "maximum": ${GAME_AWARDS_MAXIMUM:-3},
             "critical": ${GAME_AWARDS_CRITICAL:-10}
@@ -57,7 +62,9 @@ configs:
               "must have a sixth sense for snowballs! <a:santa_birb:1586024486929567814>"
             ],
             "modifier": [
-              "threw", "lobbed", "yeeted", "chucked", "hurled"
+              "threw", "lobbed", "yeeted", "chucked", "hurled", "slung", "fired",
+              "pitched", "thrust", "bunted", "chipped", "thrust", "delivered",
+              "punted", "flung", "flipped", "launched", "punched"
             ]
           }
         }

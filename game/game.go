@@ -61,6 +61,9 @@ const (
 
 	// Cooldown decreases the time between collecting snowballs.
 	Cooldown
+
+	// Modifier unlocks additional throw adjective modifiers.
+	Modifier
 )
 
 // NewUpgrade initializes a new [Upgrade] from it's string equivalent, or -1
@@ -73,6 +76,8 @@ func NewUpgrade(s string) Upgrade {
 		return Factor
 	case "cooldown":
 		return Cooldown
+	case "modifier":
+		return Modifier
 
 	default:
 		return -1
@@ -87,6 +92,8 @@ func (u Upgrade) String() string {
 		return "factor"
 	case Cooldown:
 		return "cooldown"
+	case Modifier:
+		return "modifier"
 
 	default:
 		return "unknown"
@@ -133,6 +140,16 @@ func (e *Engine) Buy(user *models.User, upgrade Upgrade) error {
 
 		user.Cooldown++
 		user.Coins -= e.cfg.Cooldown.GetCost()
+
+	case Modifier:
+		if user.Modifier >= e.cfg.Modifier.GetUpgrades() {
+			return ErrNoUpgrades
+		} else if user.Coins < e.cfg.Modifier.GetCost() {
+			return ErrNotEnoughCoins
+		}
+
+		user.Modifier++
+		user.Coins -= e.cfg.Modifier.GetCost()
 
 	default:
 		return fmt.Errorf("unknown upgrade %s (%d)", upgrade, upgrade)
@@ -254,7 +271,7 @@ func (e *Engine) Throw(source, target *models.User) (*ThrowResult, error) {
 		Target:   target,
 		Item:     e.theme.Item,
 		Hit:      e.hit(source),
-		Modifier: randomString(e.rng, e.theme.Messages.Modifier, "threw"),
+		Modifier: e.modifier(source),
 	}
 
 	if res.Hit {
@@ -310,6 +327,26 @@ func (e *Engine) hit(user *models.User) bool {
 	n := e.rng(100)
 
 	return n < target
+}
+
+// modifier returns the randomly selected throw modifier based on the game and
+// users current configuration.
+func (e *Engine) modifier(user *models.User) string {
+	switch len(e.theme.Messages.Modifier) {
+	case 0:
+		return "threw"
+	case 1:
+		return e.theme.Messages.Modifier[0]
+
+	default:
+		unit := len(e.theme.Messages.Modifier) / 100
+		base := unit * e.cfg.Modifier.GetBase()
+		step := (unit * (100 - e.cfg.Modifier.GetBase())) / e.cfg.Modifier.GetUpgrades()
+
+		limit := base + (step * user.Modifier)
+
+		return randomString(e.rng, e.theme.Messages.Modifier[:limit], "threw")
+	}
 }
 
 // randomString returns a random string from a slice of values, or a default

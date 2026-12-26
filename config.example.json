@@ -22,6 +22,11 @@
       "upgrades": 5,
       "critical": 10
     },
+    "modifier": {
+      "base": 30,
+      "upgrades": 5,
+      "cost": 5
+    },
     "awards": {
       "maximum": 3,
       "critical": 10
@@ -52,7 +57,9 @@
         "must have a sixth sense for snowballs! <a:santa_birb:1586024486929567814>"
       ],
       "modifier": [
-        "threw", "lobbed", "yeeted", "chucked", "hurled"
+        "threw", "lobbed", "yeeted", "chucked", "hurled", "slung", "fired",
+        "pitched", "thrust", "bunted", "chipped", "thrust", "delivered",
+        "punted", "flung", "flipped", "launched", "punched"
       ]
     }
   }

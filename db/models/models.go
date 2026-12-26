@@ -34,6 +34,10 @@ type User struct {
 	// upgraded.
 	Cooldown int `db:"cooldown"`
 
+	// Modifier is the step increment of the random throw modifiers the user
+	// has upgraded.
+	Modifier int `db:"modifier"`
+
 	// Hit are the total number of hits this user has received.
 	Hit int `db:"hit"`
 

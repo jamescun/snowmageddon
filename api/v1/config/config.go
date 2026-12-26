@@ -63,6 +63,10 @@ type Game struct {
 	// Factor configures the randomness of hits between users.
 	Factor Factor `json:"factor"`
 
+	// Modifier configures the additional throw modifiers available to the
+	// user.
+	Modifier Modifier `json:"modifier"`
+
 	// Awards configures the coins awards to a user after a successful hit.
 	Awards Awards `json:"awards"`
 }
@@ -256,6 +260,57 @@ func (f Factor) GetCritical() int {
 	}
 
 	return f.Critical
+}
+
+// Modifier configures the additional throw modifiers available to the user.
+type Modifier struct {
+	// Base are how many modifiers are available by default to a user,
+	// expressed as a percentage.
+	//
+	// If not set, 30% is the default.
+	Base int `json:"base,omitzero"`
+
+	// Upgrades are how many upgrades should be made available for purchase.
+	// Each upgrade is a percentage of the remaining modifiers above the
+	// configured base.
+	//
+	// If not set, 5 is the default.
+	Upgrades int `json:"upgrades,omitzero"`
+
+	// Cost is how many coins are required to purchase additional modifiers.
+	//
+	// If not set, 5 is the default.
+	Cost int `json:"cost,omitzero"`
+}
+
+// GetBase returns how many modifiers are available by default to a user,
+// expressed as a percentage if configure, or the default value.
+func (m Modifier) GetBase() int {
+	if m.Base == 0 {
+		return 30
+	}
+
+	return m.Base
+}
+
+// GetUpgrades returns how many upgrades should be made available for purchase
+// if configured, or the default value.
+func (m Modifier) GetUpgrades() int {
+	if m.Upgrades == 0 {
+		return 5
+	}
+
+	return m.Upgrades
+}
+
+// GetCost returns how many coins are required to purchase additional modifiers
+// if configured, or the default value.
+func (m Modifier) GetCost() int {
+	if m.Cost == 0 {
+		return 5
+	}
+
+	return m.Cost
 }
 
 // Awards configures the coins awards to a user after a successful hit.

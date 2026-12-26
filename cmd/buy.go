@@ -89,6 +89,15 @@ func (c *Commands) Buy(ctx context.Context, req *slash.Request) (*discordgo.Inte
 									),
 									Emoji: &discordgo.ComponentEmoji{Name: "⏱️"},
 								},
+								{
+									Label: "More Modifiers",
+									Value: "modifier",
+									Description: fmt.Sprintf(
+										"More throw adjectives, %d coins, (%d/%d)",
+										c.Config.Modifier.GetCost(), user.Modifier, c.Config.Modifier.GetUpgrades(),
+									),
+									Emoji: &discordgo.ComponentEmoji{Name: "⚔️"},
+								},
 							},
 						},
 					},

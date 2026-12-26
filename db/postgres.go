@@ -33,22 +33,23 @@ func (p *postgres) Close() error {
 func (p *postgres) CreateUser(ctx context.Context, user *models.User) error {
 	const query = `
 		INSERT INTO users (guild_id, user_id, user_name, balls, capacity,
-			factor, cooldown, hit, hits, misses, coins)
-		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
+			factor, cooldown, modifier, hit, hits, misses, coins)
+		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
 		ON CONFLICT (guild_id, user_id) DO SELECT
 		RETURNING id, guild_id, user_id, user_name, balls, capacity, factor,
-			cooldown, hit, hits, misses, coins, created_at, updated_at,
-			collect_at, deleted_at
+			cooldown, modifier, hit, hits, misses, coins, created_at,
+			updated_at, collect_at, deleted_at
 	`
 
 	err := p.pool.QueryRow(
 		ctx, query,
 		user.GuildID, user.UserID, user.UserName, user.Balls, user.Capacity,
-		user.Factor, user.Cooldown, user.Hit, user.Hits, user.Misses, user.Coins,
+		user.Factor, user.Cooldown, user.Modifier, user.Hit, user.Hits,
+		user.Misses, user.Coins,
 	).Scan(
 		&user.ID, &user.GuildID, &user.UserID, &user.UserName, &user.Balls,
-		&user.Capacity, &user.Factor, &user.Cooldown, &user.Hit, &user.Hits,
-		&user.Misses, &user.Coins, &user.CreatedAt, &user.UpdatedAt,
+		&user.Capacity, &user.Factor, &user.Cooldown, &user.Modifier, &user.Hit,
+		&user.Hits, &user.Misses, &user.Coins, &user.CreatedAt, &user.UpdatedAt,
 		&user.CollectAt, &user.DeletedAt,
 	)
 	if err != nil {
@@ -62,16 +63,18 @@ func (p *postgres) UpdateUser(ctx context.Context, user *models.User) error {
 	const query = `
 		UPDATE users
 		SET user_name = $1, balls = $2, capacity = $3, factor = $4, cooldown = $5,
-			hit = $6, hits = $7, misses = $8, coins = $9, updated_at = now(),
-			collect_at = $10
-		WHERE id = $11
+			modifier = $6, hit = $7, hits = $8, misses = $9, coins = $10,
+			updated_at = now(),
+			collect_at = $11
+		WHERE id = $12
 		RETURNING updated_at
 	`
 
 	err := p.pool.QueryRow(
 		ctx, query,
 		user.UserName, user.Balls, user.Capacity, user.Factor, user.Cooldown,
-		user.Hit, user.Hits, user.Misses, user.Coins, user.CollectAt, user.ID,
+		user.Modifier, user.Hit, user.Hits, user.Misses, user.Coins,
+		user.CollectAt, user.ID,
 	).Scan(&user.UpdatedAt)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return ErrUserNotFound
@@ -85,8 +88,8 @@ func (p *postgres) UpdateUser(ctx context.Context, user *models.User) error {
 func (p *postgres) ListMostHit(ctx context.Context, guildID string, limit int) ([]models.User, error) {
 	const query = `
 		SELECT id, guild_id, user_id, user_name, balls, capacity, factor,
-			cooldown, hit, hits, misses, coins, created_at, updated_at,
-			collect_at, deleted_at
+			cooldown, modifier, hit, hits, misses, coins, created_at,
+			updated_at, collect_at, deleted_at
 		FROM users
 		WHERE guild_id = $1
 		ORDER BY hit DESC LIMIT $2
@@ -108,8 +111,8 @@ func (p *postgres) ListMostHit(ctx context.Context, guildID string, limit int) (
 func (p *postgres) ListMostHits(ctx context.Context, guildID string, limit int) ([]models.User, error) {
 	const query = `
 		SELECT id, guild_id, user_id, user_name, balls, capacity, factor,
-			cooldown, hit, hits, misses, coins, created_at, updated_at,
-			collect_at, deleted_at
+			cooldown, modifier, hit, hits, misses, coins, created_at,
+			updated_at, collect_at, deleted_at
 		FROM users
 		WHERE guild_id = $1
 		ORDER BY hits DESC LIMIT $2
