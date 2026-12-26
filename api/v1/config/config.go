@@ -245,7 +245,7 @@ func (f Factor) GetUpper() int {
 // GetCost returns how many coins are required to purchase an upgraded factor
 // if configured, or the default value.
 func (f Factor) GetCost() int {
-	if f.Cost != 0 {
+	if f.Cost == 0 {
 		return 20
 	}
 
